@@ -1,5 +1,5 @@
 {
-  "name": "pollination-twin-prototype",
+  "name": "pollitwin-app",
   "private": true,
   "type": "module",
   "description": "Minimal WebXR/three.js prototype: AGRICAM pollination observations in a schematic polytunnel",

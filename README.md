@@ -1,6 +1,17 @@
-# Towards Immersive Digital Twins for Pollination Monitoring in Agriculture
+# PolliTwin
 
-Code and immersive prototype for the WIDgiT 2027 (IEEE VR) workshop paper
+[![tests](https://github.com/malikaratnayake/PolliTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/malikaratnayake/PolliTwin/actions/workflows/ci.yml)
+[![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey)](DATA_LICENSE.md)
+[![WIDgiT 2027 @ IEEE VR](https://img.shields.io/badge/WIDgiT%202027-IEEE%20VR-blue)](paper/WIDgiT_2027.pdf)
+![WebXR](https://img.shields.io/badge/WebXR-desktop%20tested-orange)
+![three.js](https://img.shields.io/badge/three.js-r170-black)
+![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776AB)
+![Node](https://img.shields.io/badge/node-%E2%89%A520-339933)
+
+**An immersive digital twin prototype for pollination monitoring in agriculture.**
+
+PolliTwin is the code and immersive prototype for the WIDgiT 2027 (IEEE VR) workshop paper
+*Towards Immersive Digital Twins for Pollination Monitoring in Agriculture*
 ([`paper/WIDgiT_2027.pdf`](paper/WIDgiT_2027.pdf)). This repository is self-contained: it holds the
 prototype, the derived data it draws, the data pipeline, the paper figures and the tests, and needs nothing
 outside it to run. The prototype is a WebXR/three.js digital twin of two commercial

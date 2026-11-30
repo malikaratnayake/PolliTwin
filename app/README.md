@@ -1,4 +1,4 @@
-# Prototype immersive pollination twin (demonstrator)
+# PolliTwin app: immersive pollination twin (demonstrator)
 
 A minimal WebXR/three.js prototype that places AGRICAM pollination observations in a schematic
 polytunnel. It supports an investigative workflow:
