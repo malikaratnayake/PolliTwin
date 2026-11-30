@@ -79,3 +79,22 @@ export function describeTraversal(t, i, n) {
   const dir = t.direction === 'out' ? 'outbound' : t.direction === 'back' ? 'return' : '';
   return { label: `${fmtClock(t.start)}–${fmtClock(t.end)}`, detail: `traversal ${i + 1}/${n}${dir ? ' · ' + dir : ''}` };
 }
+
+// Robot position along the row (x, metres) at time t (ms) during a traversal replay. obs = the
+// traversal's observations sorted by time (each with x and _t). The robot holds at each station for
+// `hold` seconds (clip plus sensor lead, meta.robotHoldS), then moves to the next station at `speed`
+// m/s (measured per direction, meta.robotSpeedMs), arriving when that station's clip starts. If the
+// measured speed cannot cover the gap in time, it leaves right after the hold and arrives on time.
+export function robotXAt(obs, t, speed, hold) {
+  if (t <= obs[0]._t) return obs[0].x;
+  for (let k = 0; k < obs.length - 1; k++) {
+    const a = obs[k], b = obs[k + 1];
+    if (t >= a._t && t < b._t) {
+      const dist = Math.abs(b.x - a.x);
+      const depart = Math.max(a._t + hold * 1000, b._t - (dist / speed) * 1000);
+      if (t < depart) return a.x;
+      return a.x + (b.x - a.x) * Math.min(1, (t - depart) / Math.max(b._t - depart, 1));
+    }
+  }
+  return obs[obs.length - 1].x;
+}

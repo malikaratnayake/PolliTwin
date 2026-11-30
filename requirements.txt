@@ -1,4 +1,5 @@
-# Only needed to rebuild the data (pipeline/) or the figures (figures/); the app itself has no dependencies.
+# Needed to rebuild the data (pipeline/) or the figures (figures/), and for the Python tests (plus pytest).
+# The app itself has no dependencies.
 pandas>=2.0
 numpy>=1.24
 matplotlib>=3.7

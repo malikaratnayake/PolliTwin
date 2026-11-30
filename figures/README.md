@@ -14,6 +14,8 @@
 - **C** is a desktop screenshot of the prototype (Tunnel B, 30 July, traversal 12:44–13:15, Station 30 selected).
   The exact camera pose used for this capture was not recorded.
 - The editable source of the composite is not in this repository.
+- `make_fig1.py` is **archival**: it documents how panels A and B were drawn, but it cannot rebuild
+  `fig_teaser` from this repository (the panel C capture is not committed, and it writes `fig1.*`).
 
 ## Fig. 2: regenerate
 

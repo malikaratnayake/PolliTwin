@@ -1,151 +1,205 @@
 # PolliTwin
 
 [![tests](https://github.com/malikaratnayake/PolliTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/malikaratnayake/PolliTwin/actions/workflows/ci.yml)
+[![Paper: WIDgiT 2027 @ IEEE VR](https://img.shields.io/badge/paper-WIDgiT%202027%20%40%20IEEE%20VR-blue)](paper/WIDgiT_2027.pdf)
 [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey)](DATA_LICENSE.md)
-[![WIDgiT 2027 @ IEEE VR](https://img.shields.io/badge/WIDgiT%202027-IEEE%20VR-blue)](paper/WIDgiT_2027.pdf)
 ![WebXR](https://img.shields.io/badge/WebXR-desktop%20tested-orange)
 ![three.js](https://img.shields.io/badge/three.js-r170-black)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776AB)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933)
 
-**An immersive digital twin prototype for pollination monitoring in agriculture.**
+**PolliTwin is an immersive digital-twin prototype that places directly observed pollination activity in the
+crop environment where it was recorded.**
 
-PolliTwin is the code and immersive prototype for the WIDgiT 2027 (IEEE VR) workshop paper
-*Towards Immersive Digital Twins for Pollination Monitoring in Agriculture*
-([`paper/WIDgiT_2027.pdf`](paper/WIDgiT_2027.pdf)). This repository is self-contained: it holds the
-prototype, the derived data it draws, the data pipeline, the paper figures and the tests, and needs nothing
-outside it to run. The prototype is a WebXR/three.js digital twin of two commercial
-blueberry polytunnels, populated with *directly observed* honeybee trajectories, flower visits, detected
-flowers and microclimate from the published AGRICAM dataset. It runs in a desktop browser with no build
-step; the same scene is implemented for a WebXR headset (see [Status](#status)).
+Automated camera systems record honeybee movements and flower visits at high resolution, but the results are
+usually shown as plots or as individual video clips, which separates them from the physical crop. PolliTwin
+puts these observations back in their spatial context. It is a WebXR/three.js twin of two commercial
+blueberry polytunnels, populated with honeybee trajectories, flower-visitation events, detected flowers and
+local microclimate from the published **AGRICAM** dataset. Users can find where activity was observed,
+inspect the insect–flower interactions behind each count, and compare monitoring passes without losing the
+physical context.
+
+This repository accompanies the paper
+[*Towards Immersive Digital Twins for Pollination Monitoring in Agriculture*](paper/WIDgiT_2027.pdf)
+(WIDgiT 2027 workshop, IEEE VR). It is self-contained and holds the prototype, the derived data it renders,
+the pipeline that produces that data, the paper figures and the tests.
 
 ![Walking through the virtual polytunnel, selecting a station, playing its camera view and stepping through traversals](app/screenshots/navigation_tour.gif)
 
-*Guided tour, recorded in the desktop view (headless Chrome): walk the aisle, select Station 30, play the
-2D camera view behind its counts, step to later traversals, switch layer and travel by the map.
-Regenerate it with the commands under [Re-recording the tour](#re-recording-the-tour).*
+<sub>Desktop view, recorded in headless Chrome: walk the aisle, select Station 30, play the camera view behind
+its counts, step to later traversals, switch layer and travel using the map
+([how to re-record](#re-recording-the-tour)).</sub>
 
-## Run it
+---
 
-Needs only Python 3 (for a local web server) and a WebGL-capable browser. No install, no build, no
-dataset download: everything the prototype loads is in `app/` (data in `app/data/`, three.js in `app/vendor/`).
+## Contents
+
+- [Quick start](#quick-start)
+- [The investigation workflow](#the-investigation-workflow)
+- [Scope and status](#scope-and-status)
+- [Data](#data)
+- [Reproducing the paper](#reproducing-the-paper)
+- [Repository layout](#repository-layout)
+- [How to cite](#how-to-cite)
+- [Licence](#licence)
+
+## Quick start
+
+You need Python 3 (for a static web server) and a WebGL-capable browser. There is no install, build step or
+dataset download: everything the prototype loads is under `app/`, with three.js r170 vendored in
+`app/vendor/` (MIT licence).
 
 ```bash
-git clone <this repository>
-cd <this repository>
+git clone https://github.com/malikaratnayake/PolliTwin.git
+cd PolliTwin
+npm run serve            # same as: python3 -m http.server 8765 --directory app --bind 127.0.0.1
 ```
 
-```bash
-npm run serve        # = python3 -m http.server 8765 --directory app --bind 127.0.0.1
-# open http://127.0.0.1:8765/index.html
-```
+Then open <http://127.0.0.1:8765/index.html>.
 
-Once published with GitHub Pages (the `pages` workflow serves `app/`), the same page runs at the repository's
-Pages URL; HTTPS is what a standalone headset browser needs.
+**Headsets.** A standalone headset browser needs a WebXR session served over HTTPS, or `localhost` through
+port forwarding. The included `pages` workflow publishes `app/` with GitHub Pages, which provides HTTPS.
 
-three.js r170 is vendored in `app/vendor/` (MIT). A WebXR session on a standalone
-headset needs the page served over HTTPS (or `localhost` through port forwarding).
+**Fixed views.** URL parameters set the view state, which makes every screenshot reproducible, for example
+`?trav=B_20250730_T05&station=30&view=inspect&ui=0`. See [`app/README.md`](app/README.md) for the full list.
 
-## What you can do: Where, What, Evidence, Persistence
+## The investigation workflow
 
-| Step | In the twin |
-|---|---|
-| **Where** | Walk the polytunnel. Above each monitoring station on the track, one blue bead per observed flower visit in the selected traversal; a small grey bead = observed, no visit; no bead = not observed. |
-| **What** | Click a station: its observation panel shows position along the row, observation time, flower visits, bee tracks, flowers detected, temperature and relative humidity. |
-| **Evidence** | Click the *Camera view (2D)* in the panel (or press `P`) to replay the 30 s clip: flower detections, the honeybee trajectory and the visit events, in image-plane coordinates. |
-| **Persistence** | Keep the station selected and step through traversals (`‹ ›`, or `[` `]`). Older observations are faded and labelled with their age; unobserved stations stay distinct from observed zeros. |
+The prototype supports one workflow for a grower, agronomist or researcher investigating spatial differences
+in observed flower visitation:
+
+| Step | Question | In the twin |
+|---|---|---|
+| **Where** | Where were visits observed? | Walk the polytunnel. Above each monitoring station, one blue bead stands for each observed flower visit in the selected traversal. A small grey bead means the station was observed with no visit, and no bead means it was not observed. |
+| **What** | What was observed here? | Select a station to open its observation panel: position along the row, observation time, flower visits, bee tracks, flowers detected, temperature and relative humidity. |
+| **Evidence** | What supports the count? | Open the *Camera view (2D)* (or press `P`) to replay the 30 s clip with flower detections, the honeybee trajectory and visit events in image-plane coordinates. |
+| **Persistence** | Does it persist over time? | Keep the station selected and step through traversals. Older observations are faded and labelled with their age, and unobserved stations look different from observed zeros. |
+
+<details>
+<summary><b>Controls</b></summary>
 
 | Input | Action |
 |---|---|
-| drag / `W` `A` `S` `D` (Shift = faster) | look / walk |
-| click a station collar | select it |
-| `‹ ›` or `[` `]` | previous / next traversal |
-| `P` | play / stop the camera-view clip |
-| `L` or the layer menu | flower visits, bee tracks, flowers detected, temperature |
-| `M` or the Map button; click a map tile | world-in-miniature map; travel to that station |
-| ▶ Replay | AGRICAM drives the traversal at its measured speed |
+| drag · `W` `A` `S` `D` / arrow keys (`Shift` = faster) | look · walk |
+| click a station collar | select the station |
+| `‹` `›` or `[` `]` | previous / next traversal |
+| `P` or click the camera view | play / stop the 30 s clip |
+| `L` or the layer menu | flower visits · bee tracks · flowers detected · temperature |
+| `M` or the Map button, then click a tile | world-in-miniature map; travel to that station |
+| ▶ Replay | replays the traversal at the robot's measured speed (time-scaled) |
 | tunnel/day menu | Tunnel A or B, 29 or 30 July 2025 |
 | `Esc` | clear the selection |
 
-URL parameters fix a state (for example `?trav=B_20250730_T05&station=30&view=inspect&ui=0`); see
-[`app/README.md`](app/README.md).
+</details>
 
-## Status
+## Scope and status
 
-- **Tested:** desktop browser. 385 data-logic checks (`npm test`) and 26 scripted
-  interaction checks with real key and mouse events in headless Chrome
-  (`app/tools/interaction_test_report.txt`).
-- **Not tested:** headset use. The WebXR code (session start, controller selection, thumbstick
-  movement, hand-held time panel) is implemented but has not been run on a headset or in an XR emulator.
-  The *VR* button in the GIF reads "VR NOT SUPPORTED" because headless Chrome has no XR runtime.
-- **Not an evaluated system.** There is no user study, live AGRICAM connection, simulation or prediction.
-  Flower visits indicate visitation only, not pollen transfer, and no location is labelled under-pollinated.
+| | |
+|---|---|
+| **Tested** | Desktop browser (Chrome). Run in CI on every push: 1,570 station-state checks across all four tunnel-days plus the replay motion model (`npm test`), and 37 Python tests of the pipeline rules and the released data, including a check that no geographic coordinate is published (`npm run test:py`). Run locally: 26 scripted interaction checks with real keyboard and mouse events in headless Chrome ([`app/tools/interaction_test_report.txt`](app/tools/interaction_test_report.txt)). |
+| **Implemented, not tested** | Headset use. The WebXR code (session start, controller selection, thumbstick locomotion, hand-held time panel) has not yet been run on a headset or in an XR emulator. The *VR NOT SUPPORTED* label in the GIF appears because headless Chrome has no XR runtime. |
+| **Out of scope** | PolliTwin is a research prototype, not an evaluated or operational system. There is no user study, no live AGRICAM connection, and no simulation or prediction. |
 
-## Data and coordinates
+Flower visits indicate **visitation only**, not pollen transfer or fruit set. The prototype does not label any
+location as under-pollinated.
 
-The prototype draws only from `app/data/observations_<tunnel>_<date>.json` (all four
-tunnel-days). These are derived from the published AGRICAM dataset (CC BY 4.0; changes: integration,
-station-visit grouping, thinning of trajectories to 15 points/s).
+## Data
 
-- **Relative coordinates only.** Positions are tunnel-local: `x` is metres along the monitored row from the
-  row's reference end, `y` is up, `z` is across the tunnel. They are listed in
-  [`data/station_coordinates_relative.csv`](data/station_coordinates_relative.csv)
-  (tunnel, date, station, along-row position, distance to each tunnel end, row length, published hive
-  distance, scene coordinates). No latitude, longitude or other geographic coordinate is stored or used.
-- **Hive distance** is the published value for each row (55 m for Row A, 120 m for Row B; AGRICAM
-  manuscript Sec. 2.2). It is one value per row, not per station, and the hives are not drawn.
-- **Measured vs schematic.** Station order and along-row positions are measured. Tunnel width and height,
-  hoops, row spacing, plants and the camera view extent are schematic. Bee and flower positions exist only
-  in the 2D camera view and are never placed in 3D. Nothing is interpolated between stations or times.
-- **Dataset:** the AGRICAM Blueberry Pollination Dataset (Ratnayake et al.), a separate publication that is
-  not bundled here beyond the derived files above; cite its repository URL and release, and the DOI once
-  assigned.
+The prototype reads only `app/data/observations_<tunnel>_<date>.json` (four tunnel-days: Tunnels A and B,
+29–30 July 2025). The pipeline derives these files from the published AGRICAM Blueberry Pollination Dataset
+(CC BY 4.0). The changes are station-visit integration, linking microclimate readings to clips, grouping into
+traversals, and thinning trajectories to 15 points/s. See
+[`docs/pollination_observation.md`](docs/pollination_observation.md) for the data dictionary and
+[`DATA_LICENSE.md`](DATA_LICENSE.md) for attribution.
 
-## Reproduce
+- **Relative coordinates only.** Positions are tunnel-local: `x` is metres along the monitored row from its
+  reference end, `y` is up and `z` is across the tunnel. They are listed in
+  [`data/station_coordinates_relative.csv`](data/station_coordinates_relative.csv). No latitude, longitude
+  or other geographic coordinate is stored or used.
+- **Hive distance** is the published value for each row (Row A 55 m, Row B 120 m; AGRICAM dataset paper,
+  Sec. 2.2). It is one value per row, not per station, and the hives are not drawn.
+- **Measured and schematic geometry.** Station order and along-row positions are measured. Tunnel width and
+  height, hoops, row spacing, plants and the camera field of view are schematic. Bee and flower positions are
+  shown only in the 2D camera view and are never projected into 3D. Nothing is interpolated between stations
+  or between times.
 
-Requires Python >= 3.10 (pandas, numpy, matplotlib), Node >= 20, Google Chrome and ffmpeg. The raw dataset
-is **not** part of this repository and is only needed to rebuild the data from scratch. Download the
-published AGRICAM dataset separately and unpack it to `AGRICAM_Dataset/` in the repository root (git-ignored),
-or point to it with `--dataset PATH` or `AGRICAM_DATASET`. The derived files in `data/` and `app/data/` are
-already included, so running the prototype, the tests and `export_relative_coordinates.py` needs no download.
+## Reproducing the paper
+
+The derived files in `data/` and `app/data/` are committed. Running the prototype, the tests and
+`export_relative_coordinates.py` needs no dataset download.
+
+To rebuild everything from scratch you need Python ≥ 3.10 (pandas, numpy, matplotlib), Node ≥ 20, Google
+Chrome and ffmpeg, plus the raw AGRICAM dataset. The dataset is **not** distributed here. Download it separately
+and unpack it to `AGRICAM_Dataset/` in the repository root (git-ignored), or point to it with
+`--dataset PATH` or the `AGRICAM_DATASET` environment variable.
 
 ```bash
 pip install -r requirements.txt
+
 cd pipeline
-python3 build_observations.py              # integrated observation table, checks (numbers quoted in the paper)
-python3 observation_age.py                 # age of the latest observation per station
-python3 export_prototype_data.py           # app/data/*.json, four tunnel-days
-python3 export_relative_coordinates.py     # data/station_coordinates_relative.csv (needs no dataset)
+python3 build_observations.py            # integrated observation table and consistency checks (numbers quoted in the paper)
+python3 observation_age.py               # age of the latest observation per station
+python3 export_prototype_data.py         # app/data/*.json for the four tunnel-days
+python3 export_relative_coordinates.py   # data/station_coordinates_relative.csv (no dataset needed)
 cd ..
 
-npm test                                   # data-logic checks
-npm run serve &                            # then, with the server running:
-npm run test:interaction                   # scripted desktop interaction test (needs Chrome)
+npm test                                 # app state logic, all four tunnel-days
+npm run test:py                          # pipeline rules and released-data checks (needs pytest)
+npm run serve &                          # start the server, then:
+npm run test:interaction                 # scripted desktop interaction test (needs Chrome)
 ```
+
+**Figures.** Figures 1 and 2 of the paper and the scripts that rebuild Fig. 2 are in [`figures/`](figures/).
+Provenance is documented in [`figures/README.md`](figures/README.md).
 
 ### Re-recording the tour
 
 ```bash
-cd app            # with the server running
+cd app                                   # with the server running
 node --experimental-websocket tools/make_tour_frames.mjs /tmp/tour_frames
 python3 tools/assemble_tour_gif.py /tmp/tour_frames screenshots/navigation_tour.gif 1000
 ```
 
-Figures 1 and 2 of the paper: `figures/` (see its README for provenance and regeneration).
-
 ## Repository layout
 
-| Path | Contents |
-|---|---|
-| `app/` | WebXR/three.js twin (`index.html`, `src/`, `data/`, `vendor/`), tests and tools |
-| `pipeline/` | Data pipeline: dataset tables to observations, checks, prototype JSON, relative coordinates |
-| `data/` | Derived tables behind the numbers in the paper, and `station_coordinates_relative.csv` |
-| `figures/` | Paper Figures 1 and 2 and the scripts that rebuild Fig. 2 |
-| `paper/` | The workshop paper (`WIDgiT_2027.pdf`) |
-| `docs/` | Data dictionary (`pollination_observation.md`), framing, prototype summary |
-| `.github/workflows/` | State tests on every push; GitHub Pages deployment of `app/` |
+```text
+app/          WebXR/three.js prototype: index.html, src/, data/, vendor/, tests/, tools/
+pipeline/     AGRICAM dataset → observation tables, checks, prototype JSON, relative coordinates
+data/         derived tables behind the numbers in the paper; station_coordinates_relative.csv
+figures/      paper Figures 1 and 2; rebuild scripts for Fig. 2
+paper/        the workshop paper (WIDgiT_2027.pdf)
+docs/         data dictionary for the pollination-observation table
+tests/        Python tests: pipeline rules, released-data privacy and consistency
+.github/      CI (JS and Python tests on every push) and GitHub Pages deployment of app/
+```
 
-## Licence and citation
+## How to cite
 
-Licence for the code: to be decided. Derived data follow the AGRICAM dataset's CC BY 4.0 licence (see [`DATA_LICENSE.md`](DATA_LICENSE.md)).
-Citation details will be added with the paper's publication.
+If you use PolliTwin or its derived data, please cite the paper:
+
+> M. Ratnayake *et al.* Towards Immersive Digital Twins for Pollination Monitoring in Agriculture.
+> *WIDgiT 2027 workshop, IEEE Conference on Virtual Reality and 3D User Interfaces (IEEE VR)*, 2027.
+
+```bibtex
+@inproceedings{ratnayake2027pollitwin,
+  title     = {Towards Immersive Digital Twins for Pollination Monitoring in Agriculture},
+  author    = {Ratnayake, Malika and others},
+  booktitle = {2027 IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops (VRW)},
+  series    = {WIDgiT Workshop},
+  year      = {2027},
+  publisher = {IEEE},
+  note      = {Code and data: \url{https://github.com/malikaratnayake/PolliTwin}}
+}
+```
+
+Page numbers and the DOI will be added when the proceedings are published.
+
+Please **also cite the AGRICAM Blueberry Pollination Dataset** (Ratnayake *et al.*), the source of all
+observations shown in the prototype. Use its repository URL and release, and its DOI once one is assigned.
+
+## Licence
+
+- **Derived data** (`data/`, `app/data/`): CC BY 4.0, following the AGRICAM dataset. See
+  [`DATA_LICENSE.md`](DATA_LICENSE.md).
+- **three.js** (`app/vendor/`): MIT, see [`app/vendor/LICENSE-three.txt`](app/vendor/LICENSE-three.txt).
+- **Code**: licence to be announced. Until a licence is added, all rights are reserved.

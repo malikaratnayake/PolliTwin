@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { VRButton } from '../vendor/VRButton.js';
 import { GEOM, COLORS, UI, LAYERS, rampColor } from './config.js';
-import { indexData, stationStates, stationStatesAt, stationHistory, stationDistances, describeTraversal, fmtClock } from './state.js';
+import { indexData, stationStates, stationStatesAt, stationHistory, stationDistances, describeTraversal, fmtClock, robotXAt } from './state.js';
 import { buildEnvironment, buildStations, styleStation, buildRobot, buildEndMarkers } from './scene.js';
 import { createObservationPanel, drawObservationPanel, createTimePanel, drawTimePanel, VIEW_RECT } from './panel.js';
 import { createWIM, updateWIM, updateYou } from './wim.js';
@@ -118,24 +118,8 @@ function stopReplay() {
   document.getElementById('replay').textContent = '▶ Replay';
 }
 
-// Replay the selected traversal in (scaled) real time. The robot holds at each station for the clip
-// plus sensor lead (meta.robotHoldS) and moves between stations at the measured speed for that
-// direction (meta.robotSpeedMs, from the dataset's station_timing.csv); each station's observation
-// appears when its clip starts. Stations not yet reached keep their earlier observation.
-// Rate = replay seconds per real second (default 30; ?rate=N).
-function robotXAt(obs, t, speed, hold) {
-  if (t <= obs[0]._t) return obs[0].x;
-  for (let k = 0; k < obs.length - 1; k++) {
-    const a = obs[k], b = obs[k + 1];
-    if (t >= a._t && t < b._t) {
-      const dist = Math.abs(b.x - a.x);
-      const depart = Math.max(a._t + hold * 1000, b._t - (dist / speed) * 1000);
-      if (t < depart) return a.x;
-      return a.x + (b.x - a.x) * Math.min(1, (t - depart) / Math.max(b._t - depart, 1));
-    }
-  }
-  return obs[obs.length - 1].x;
-}
+// Replay the selected traversal in (scaled) real time; the robot's position comes from robotXAt
+// (state.js). Rate = replay seconds per real second (default 30; ?rate=N).
 
 function startReplay() {
   stopReplay();

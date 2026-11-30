@@ -1,15 +1,15 @@
-Interaction test, 2026-11-30T10:36:44.434Z
+Interaction test, 2026-11-30T12:39:30.574Z
 Browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
 URL: http://127.0.0.1:8765/index.html?view=station&at=30&trav=B_20250730_T05
 
 PASS  page loaded, data rendered  -- 341 observations, 11 traversals
-PASS  A navigate: W key walks forward  -- moved 2.82 m in 1.2 s (headless, low frame rate)
+PASS  A navigate: W key walks forward  -- moved 1.55 m in 1.2 s (headless, low frame rate)
 PASS  A navigate: drag rotates the view  -- yaw -1.86 -> -2.26 rad
 PASS  overview: station 30 shows one bead per observed visit  -- {"state":"current","layer":"visits","value":3,"beads":3,"neutral":false,"visits":3}
 PASS  overview: observed station with no visit shows one neutral bead  -- station 3: {"state":"current","layer":"visits","value":0,"beads":1,"neutral":true,"visits":0}
 INFO  traversal 12:44-13:15: 17 of 35 stations show observed visits in the overview
 PASS  B no station selected before click
-PASS  B click selects station 30  -- clicked at (1089, 421)
+PASS  B click selects station 30  -- clicked at (912, 421)
 PASS  C panel shows the validated observation  -- {"state":"current","obs":"Row_B_20250730_S_30_C0_131048","nVisits":3,"ageMin":4.433333333333334}
 PASS  D next button changes traversal, same station keeps selection  -- 13:16–13:45: {"state":"current","obs":"Row_B_20250730_S_30_C0_131953","nVisits":2,"ageMin":26.016666666666666}
 PASS  D ] key advances traversal  -- 13:59–14:30: {"state":"current","obs":"Row_B_20250730_S_30_C0_142543","nVisits":0,"ageMin":4.433333333333334}
@@ -18,14 +18,14 @@ PASS  coverage: station not yet observed that day shows no observation and no be
 PASS  Escape clears the selection
 PASS  distances: station 30 (10.9 m) is nearest the 0 m end; published row hive distance 120 m  -- {"nearestEndM":13.9,"nearestEnd":"start","rowHiveM":120}
 PASS  distances: station 5 is nearest the far end  -- {"nearestEndM":12.200000000000003,"nearestEnd":"end","rowHiveM":120}
-PASS  replay: running, robot moves along the row at the measured speed  -- robot 75.0 -> 70.3 m; "replay 12:46:58 · robot 0.117 m/s between stops"
+PASS  replay: running, robot moves along the row at the measured speed  -- robot 75.0 -> 72.3 m; "replay 12:46:33 · robot 0.117 m/s between stops"
 PASS  replay: station not yet reached shows its earlier (faded) observation, not the current one  -- {"state":"older","layer":"visits","value":1,"beads":1,"neutral":false,"visits":1}
 PASS  replay: stopping restores the full traversal
 PASS  layers: bee-track layer shows one bead per track and recolours the map  -- {"state":"current","layer":"bees","value":1,"beads":1,"neutral":false,"visits":3}; tile #79a1d3 -> #f3cdbd
 PASS  layers: L key cycles to flowers detected (one shaded bead)  -- {"state":"current","layer":"flowers","value":44,"beads":1,"neutral":false,"visits":3}
 PASS  map: visible on desktop; clicking a tile travels to and selects that station  -- clicked (875, 684); selected 12; viewer x 47.3 m, station at 50.5 m
 PASS  map: unobserved stations have no tile (first, partial traversal)  -- {"visible":true,"color":"#eeede8","opacity":1}
-PASS  evidence: clicking the camera view plays the clip (frame advancing)  -- clicked (718, 467); frame 65
+PASS  evidence: clicking the camera view plays the clip (frame advancing)  -- clicked (718, 467); frame 61
 PASS  evidence: P stops playback (full clip shown again)
 PASS  Tunnel A loads (40 stations; published hive distance 55 m; no per-station hive data)  -- {"t":"A","n":40,"hive":55,"perStation":false}
 INFO  WebXR immersive-vr supported here: false; VR button reads "VR NOT SUPPORTED"

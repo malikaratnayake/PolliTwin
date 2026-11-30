@@ -17,7 +17,7 @@ adequacy.
 ```bash
 cd app
 python3 -m http.server 8765 --bind 127.0.0.1
-# open http://127.0.0.1:8765/index.html in a WebGL-capable browser (tested: Chrome 157)
+# open http://127.0.0.1:8765/index.html in a WebGL-capable browser (tested: Chrome 158)
 ```
 
 There is no build step and no package install. three.js r170 is vendored in `vendor/` (MIT licence).
@@ -55,6 +55,17 @@ WebXR on a standalone headset needs the page served over HTTPS (or `localhost` v
 forwarding); `http.server` alone is enough only on the local machine.
 
 **Not tested on a headset.** See *What was tested* below.
+
+**Minimal headset check.** For example, on Meta Quest Browser, `adb reverse tcp:8765 tcp:8765` serves the
+page as `localhost`. Verify that:
+1. the session starts;
+2. the user can move;
+3. a station can be selected;
+4. the observation panel is readable;
+5. the traversal can be changed;
+6. the selected station stays understandable across traversals.
+
+Record the device, browser, interaction method and what was verified.
 
 ## Distances
 
@@ -118,8 +129,8 @@ Nothing is interpolated between stations or between observation times.
 
 | Test | Result |
 |---|---|
-| `node tests/state.test.mjs` | 385 station-state checks pass: every displayed observation is a real station visit at that station, never later than the selected traversal, and current/older/none states are correct. The per-station history holds only that station's own observation in each traversal. |
-| `node --experimental-websocket tools/interaction_test.mjs` | 26/26 pass in headless Chrome 157 (SwiftShader WebGL) using real dispatched mouse and keyboard events: walk and look; overview beads (visits, observed-zero, not observed); click-select; panel content; traversal button and key; coverage states; Esc; distances and guide; replay at measured speed; layer switch (menu and `L`) re-encodes beads and map; clicking a map tile travels to and selects that station; clicking the camera view plays the clip and `P` stops it; Tunnel A loads; no page or console errors. Report: `tools/interaction_test_report.txt` |
+| `node tests/state.test.mjs` | 1,570 station-state checks pass on all four tunnel-days (385 for Tunnel B, 30 July): every displayed observation is a real station visit at that station, never later than the selected traversal, and current/older/none states are correct. The per-station history holds only that station's own observation in each traversal. The replay motion model puts the robot at each station when its clip starts and keeps it on the row. |
+| `node --experimental-websocket tools/interaction_test.mjs` | 26/26 pass in headless Chrome 158 (SwiftShader WebGL) using real dispatched mouse and keyboard events: walk and look; overview beads (visits, observed-zero, not observed); click-select; panel content; traversal button and key; coverage states; Esc; distances and guide; replay at measured speed; layer switch (menu and `L`) re-encodes beads and map; clicking a map tile travels to and selects that station; clicking the camera view plays the clip and `P` stops it; Tunnel A loads; no page or console errors. Report: `tools/interaction_test_report.txt` |
 | `tools/capture.sh` | All screenshots are produced from URL states in headless Chrome |
 | WebXR | `navigator.xr.isSessionSupported('immersive-vr')` returned **false** in this environment (no headset or runtime). The XR code (session start, controller selection, thumbstick locomotion, hand-held time panel) is implemented but **has not been run**. |
 

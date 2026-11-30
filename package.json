@@ -1,10 +1,13 @@
 {
   "name": "pollitwin",
   "private": true,
+  "type": "module",
   "description": "Immersive digital twin prototype for pollination monitoring (WIDgiT 2027 workshop paper)",
+  "engines": { "node": ">=20" },
   "scripts": {
     "serve": "python3 -m http.server 8765 --directory app --bind 127.0.0.1",
     "test": "node app/tests/state.test.mjs",
+    "test:py": "python3 -m pytest -q",
     "test:interaction": "node --experimental-websocket app/tools/interaction_test.mjs app/tools/interaction_test_report.txt"
   }
 }
