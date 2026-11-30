@@ -1,0 +1,10 @@
+{
+  "name": "agricam-immersive-twin",
+  "private": true,
+  "description": "Immersive digital twin prototype for pollination monitoring (WIDgiT 2027 workshop paper)",
+  "scripts": {
+    "serve": "python3 -m http.server 8765 --directory app --bind 127.0.0.1",
+    "test": "node app/tests/state.test.mjs",
+    "test:interaction": "node --experimental-websocket app/tools/interaction_test.mjs app/tools/interaction_test_report.txt"
+  }
+}

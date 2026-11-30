@@ -1,0 +1,43 @@
+{
+  "name": "fig2_d_persistence",
+  "url": "http://127.0.0.1:8766/index.html?trav=B_20250730_T06&ui=0&station=30&cam=12.6,1.9,0.8&look=10.9,1.75,2.6&fov=52",
+  "scale": 3,
+  "css_size": [
+    1600,
+    980
+  ],
+  "traversal": {
+    "id": "B_20250730_T06",
+    "start": "2025-07-30T13:16:10",
+    "end": "2025-07-30T13:45:54",
+    "direction": "back",
+    "nObs": 33,
+    "_start": 1753881370000,
+    "_end": 1753883154000
+  },
+  "pose": {
+    "x": 12.6,
+    "z": 0.8,
+    "yaw": 2.3847581480311053,
+    "pitch": -0.060510467689820276
+  },
+  "state": {
+    "travIdx": 6,
+    "selected": 30,
+    "panelVisible": true,
+    "replaying": false,
+    "robotX": 72.8,
+    "guide": true,
+    "layer": "visits",
+    "mapVisible": false,
+    "playing": false,
+    "frame": null,
+    "rigX": 12.6
+  },
+  "selected": {
+    "state": "current",
+    "obs": "Row_B_20250730_S_30_C0_131953",
+    "nVisits": 2,
+    "ageMin": 26.016666666666666
+  }
+}

@@ -1,0 +1,13 @@
+visit events reproduce flower_visits.visit_count for every track: True (mismatching tracks: 0; total events 1016, published total 1016)
+visit events whose flower is missing from flower_detections: 0
+flower_coverage.flower_number equals flower_detections count per clip: True (1276 clips with flower data)
+reading->clip assignment agrees with the dataset's station column: 3803/3803 linked readings; 96 readings belong to no clip (between stops)
+seconds after clip start of linked readings: 0: 4, 0.25: 11, 0.5: 25, 0.75: 48, 1: 56
+observations: 1285 total, 1255 inside 09:00-17:00
+in-window bee tracks 1966 (published 1,966); in-window visits 1013 (published 1,013)
+in-window observations with zero bee tracks (observed absence): 569
+in-window observations without flower data: 9; without linked microclimate: 6
+linked microclimate readings per in-window observation: {0: 6, 1: 2, 2: 32, 3: 1212, 4: 3}
+share of in-window track frames that are interpolated (no detection): 0.328
+traversals per tunnel-day (all clips): {('A', '2025-07-29'): 8, ('A', '2025-07-30'): 17, ('B', '2025-07-29'): 11, ('B', '2025-07-30'): 15}
+traversals with >= 30 stations: 31; median duration 29.8 min (range 27.8-39.5)

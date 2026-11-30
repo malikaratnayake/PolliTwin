@@ -1,0 +1,11 @@
+Observation age (minutes since the latest clip at the same station), 1-min grid, 09:00-17:00
+tunnel       date  stations  clips  median_age_min  p90_age_min  max_age_min  share_station_minutes_not_yet_observed
+     A 2025-07-29        40    239           33.11        74.92       133.55                                    0.29
+     A 2025-07-30        40    332           29.17       108.54       184.98                                    0.12
+     B 2025-07-29        34    343           24.07        62.12       119.42                                    0.09
+     B 2025-07-30        35    341           23.95        58.00       148.85                                    0.16
+
+A 2025-07-29: shortest revisit interval per station ranges 1-60 min across stations; per-station median age 24-53 min
+A 2025-07-30: shortest revisit interval per station ranges 1-30 min across stations; per-station median age 19-63 min
+B 2025-07-29: shortest revisit interval per station ranges 2-75 min across stations; per-station median age 20-42 min
+B 2025-07-30: shortest revisit interval per station ranges 1-75 min across stations; per-station median age 20-47 min

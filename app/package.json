@@ -1,0 +1,10 @@
+{
+  "name": "pollination-twin-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Minimal WebXR/three.js prototype: AGRICAM pollination observations in a schematic polytunnel",
+  "scripts": {
+    "test": "node tests/state.test.mjs",
+    "serve": "python3 -m http.server 8765"
+  }
+}

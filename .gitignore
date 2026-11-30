@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node
+node_modules/
+
+# Local only
+archive/
+# optional raw dataset download (see README)
+AGRICAM_Dataset/
+.claude/
+.DS_Store
+*.log

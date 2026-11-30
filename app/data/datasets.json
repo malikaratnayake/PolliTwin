@@ -1,0 +1,18 @@
+[
+ {
+  "file": "data/observations_A_2025-07-29.json",
+  "label": "Tunnel A \u00b7 29 Jul 2025"
+ },
+ {
+  "file": "data/observations_A_2025-07-30.json",
+  "label": "Tunnel A \u00b7 30 Jul 2025"
+ },
+ {
+  "file": "data/observations_B_2025-07-29.json",
+  "label": "Tunnel B \u00b7 29 Jul 2025"
+ },
+ {
+  "file": "data/observations_B_2025-07-30.json",
+  "label": "Tunnel B \u00b7 30 Jul 2025"
+ }
+]
