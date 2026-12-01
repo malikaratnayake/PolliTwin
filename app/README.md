@@ -1,18 +1,20 @@
-# PolliTwin app: immersive pollination twin (demonstrator)
+# PolliTwin app
 
-A minimal WebXR/three.js prototype that places AGRICAM pollination observations in a schematic
-polytunnel. It supports an investigative workflow:
+PolliTwin is a WebXR/three.js research prototype for exploring AGRICAM flower-visitation observations
+in a schematic polytunnel. It supports four steps:
 
 1. **Where?** Walk the tunnel and see where flower visits were observed in the selected traversal.
 2. **What?** Select a monitoring station to see what was observed there.
-3. **What supports it?** Inspect the camera-view observation behind the station's counts.
+3. **What supports the count?** Inspect the detections and trajectories in the 2D camera view.
 4. **Does it persist?** Keep the station selected and step to other traversals.
 
-It is a demonstrator, **not an evaluated system and not an operational digital twin**: there is no
-live connection to AGRICAM, no simulation and no prediction. It makes no diagnosis of pollination
-adequacy.
+The prototype has **not been evaluated with users or deployed as an operational digital twin**. It uses
+recorded observations, with no live AGRICAM connection, simulation or prediction. Flower visits indicate
+visitation; they do not establish pollen transfer, fruit set or pollination adequacy.
 
-## Run (desktop)
+## Run on desktop
+
+From the repository root:
 
 ```bash
 cd app
@@ -20,7 +22,8 @@ python3 -m http.server 8765 --bind 127.0.0.1
 # open http://127.0.0.1:8765/index.html in a WebGL-capable browser (tested: Chrome 158)
 ```
 
-There is no build step and no package install. three.js r170 is vendored in `vendor/` (MIT licence).
+No build step or package installation is required. A local copy of three.js r170 is included in
+`vendor/` under the MIT licence.
 
 | Input | Action |
 |---|---|
@@ -28,14 +31,20 @@ There is no build step and no package install. three.js r170 is vendored in `ven
 | W A S D / arrow keys (Shift = faster) | walk |
 | click a station (collar on the track) | select it and show its observation panel |
 | `‹ ›` buttons, or `[` `]` | previous / next traversal |
-| ▶ Replay | AGRICAM drives the selected traversal in scaled real time (30x; `?rate=N`). It holds at each stop (35 s) and moves at the measured speed (B, 30 Jul: 0.117 m/s outbound, 0.105 m/s return, from `station_timing.csv`); each station's observation appears when its clip starts |
+| ▶ Replay | Animate the robot along the selected traversal at 30× recorded speed by default (`?rate=N` adjusts the rate); each observation appears at its recorded clip start time |
 | tunnel/day menu | switch between Tunnel A / B and 29 / 30 July (reloads) |
 | Esc | clear the selection |
 | click a **map** tile | travel to that station and select it (map: `M` or the Map button) |
-| click the **camera view** in the panel, or `P` | play / stop the observation's 30 s clip in 2D |
+| click the **camera view** in the panel, or `P` | start / stop the 2D observation animation |
 | layer menu, or `L` | flower visits (default), bee tracks, flowers detected, temperature |
 
-URL parameters fix a state, which makes every screenshot reproducible:
+Replay uses the measured travel speeds and stop durations in the exported data. For Tunnel B on
+30 July, these are 0.117 m/s outbound, 0.105 m/s on return and 35 s per stop.
+
+The camera view animates detections and trajectories from a 30 s observation; it does not play raw video.
+
+URL parameters set the initial scene state for repeatable views:
+
 - `trav=<traversal id>`
 - `station=<n>` (selects the station)
 - `at=<n>` (positions the view near a station without selecting it)
@@ -43,10 +52,11 @@ URL parameters fix a state, which makes every screenshot reproducible:
 - `ui=0` hides the overlays; `timebar=1` keeps the traversal bar visible
 - `cam=x,y,z&look=x,y,z` sets an arbitrary viewpoint
 
-## Run (headset)
+## Run on a headset
 
 The scene, the observation panel and the time control are all 3D objects, so the same content is
 used in WebXR. In a WebXR browser on a headset, the **VR** button starts an `immersive-vr` session:
+
 - the controller ray plus trigger selects stations;
 - the left stick moves; the right stick snap-turns 30°;
 - the time control is held on the first controller (`‹ ›` by ray plus trigger).
@@ -54,16 +64,17 @@ used in WebXR. In a WebXR browser on a headset, the **VR** button starts an `imm
 WebXR on a standalone headset needs the page served over HTTPS (or `localhost` via port
 forwarding); `http.server` alone is enough only on the local machine.
 
-**Not tested on a headset.** See *What was tested* below.
+**Not tested on a headset.** See [Validation](#validation) below.
 
 **Minimal headset check.** For example, on Meta Quest Browser, `adb reverse tcp:8765 tcp:8765` serves the
 page as `localhost`. Verify that:
+
 1. the session starts;
 2. the user can move;
 3. a station can be selected;
 4. the observation panel is readable;
 5. the traversal can be changed;
-6. the selected station stays understandable across traversals.
+6. the selected station remains selected and its observation status is clear across traversals.
 
 Record the device, browser, interaction method and what was verified.
 
@@ -72,6 +83,7 @@ Record the device, browser, interaction method and what was verified.
 The panel gives the station's position along the row, the distance to the nearest tunnel end, and the
 row's published distance to the nearest managed hives. Selecting a station draws a dashed guide on the
 floor to its nearest end; a sign beyond the 0 m end gives the hive distance.
+
 - **Hives (published, context only):** the AGRICAM manuscript (Sec. 2.2) gives the nearest managed hives
   as 55 m from Row A and 120 m from Row B. This is one value per row, not a per-station distance, and the
   hives are not drawn. No private GPS data is used or exported.
@@ -80,16 +92,22 @@ floor to its nearest end; a sign beyond the 0 m end gives the hive distance.
 
 ## Data
 
-`data/observations_<tunnel>_<date>.json` (all four tunnel-days; B 30 Jul is the default) is generated by `pipeline/export_prototype_data.py`
-from the integrated representation (`data/pollination_observations.csv`, `visit_events.csv`)
-and the dataset's flower and track tables. It contains:
-- Tunnel B on 30 July 2025: 341 in-window pollination observations, 35 stations, and 11 traversals of
-  at least 5 observations;
-- per observation: station, position, time, traversal, counts, microclimate and status;
-- native image-plane content: flower detections, smoothed trajectories (thinned to 15 points/s)
-  and visit segments.
+Files named `app/data/observations_<tunnel>_<date>.json` cover each tunnel–date combination: Tunnels
+A and B on 29–30 July 2025. Paths in this section are relative to the repository root.
 
-The prototype draws only from this file. No observation is hard-coded.
+`pipeline/export_prototype_data.py` generates these files from the integrated tables
+(`data/pollination_observations.csv` and `data/visit_events.csv`) and the source dataset's flower and track
+tables. Each file includes:
+
+- station positions and selectable traversals;
+- observation times, counts, microclimate readings and data-availability flags;
+- flower detections, smoothed trajectories thinned to 15 points/s, and visit segments in 2D camera coordinates.
+
+The default dataset, Tunnel B on 30 July 2025, contains 341 observations within the monitoring window,
+35 stations and 11 selectable traversals. Only observations from 09:00 to before 17:00 are exported;
+traversals need at least five observations to appear in the selector. The app loads the selected
+observation file and uses `app/data/datasets.json` to populate the tunnel/day menu. No observations are
+hard-coded.
 
 ## Levels of detail
 
@@ -99,10 +117,10 @@ The prototype draws only from this file. No observation is hard-coded.
 | Map (overview) | A 3D world-in-miniature of the row, in front of the viewer on desktop and held in the left hand in VR: one tile per station coloured by the active layer, gaps between tiles = canopy between camera views (not observed), faded = older, no tile = not observed; an arrow shows where the viewer is and which way they face; clicking a tile travels there |
 | Monitoring (overview) | Stations on the track (collars). Above each, its observation for the selected traversal: **one blue bead per observed flower visit**, or **one small grey bead** if observed with no visit |
 | Observation | One station at one time. The panel shows WHERE (station, position), WHEN (observed time and provenance) and WHAT (visits, bee tracks, flowers, temperature, RH) |
-| Interaction (evidence) | Inside the panel, labelled **Camera view (2D)**: flower detections, trajectories, visit frames and the visited flowers' attribution zones. Clicking it plays the clip: paths draw over the 30 s, flowers light up as visits start, and a strip marks the visit intervals. All in 2D camera coordinates |
+| Interaction (evidence) | Inside the panel, labelled **Camera view (2D)**: flower detections, trajectories, visit frames and the visited flowers' attribution zones. Clicking it animates the observation: trajectories appear over time, flowers light up as visits start, and a strip marks the visit intervals. All positions remain in 2D camera coordinates |
 | Through time | Bottom row of the panel: visits observed at this same station in each traversal (selected one outlined; – = not observed) |
 
-**Coverage and provenance (deliberately low-key).**
+**Observation status and age**
 
 | Collar and beads | Meaning |
 |---|---|
@@ -110,22 +128,26 @@ The prototype draws only from this file. No observation is hard-coded.
 | Grey collar, faded beads | older observation; the panel shows "observed 13:15:14 · 31 min before the selected time" |
 | Small pale collar, no bead | no observation yet that day |
 
-The robot is placed at the station of the traversal's last clip.
+When replay is stopped, the robot is placed at the station of the traversal's last clip.
 
 ## Measured versus schematic geometry
 
 | Element | Status |
 |---|---|
 | Station order (RFID) and station positions along the row | **measured** (published dataset, `distance_from_end_m`) |
-| Row length ≈ 81 m; three rows per tunnel; robot beside the outer row filming its camera-facing side | **documented** (AGRICAM manuscript) |
+| Row lengths ≈ 90 m (A) and ≈ 81 m (B); three rows per tunnel; robot beside the outer row filming its camera-facing side | **documented** (AGRICAM manuscript) |
 | Tunnel width and height, hoop spacing, row spacing, plant size and spacing, track height | **schematic** (`src/config.js`) |
 | Extent of the camera view on the canopy | **not represented** (unknown) |
 | Bee and flower positions | only in the 2D camera view; **never placed in 3D** |
 | Beads | a data glyph (visit count per observation), not insect or flower positions |
 
-Nothing is interpolated between stations or between observation times.
+Observation values are not interpolated between stations or between observation times.
 
-## What was tested
+## Validation
+
+Run the commands below from `app/`. The interaction test requires a running local server and Chrome;
+set `CHROME` if the executable is not at the default macOS installation path. The recorded interaction
+results are from 30 November 2026.
 
 | Test | Result |
 |---|---|
@@ -134,7 +156,8 @@ Nothing is interpolated between stations or between observation times.
 | `tools/capture.sh` | All screenshots are produced from URL states in headless Chrome |
 | WebXR | `navigator.xr.isSessionSupported('immersive-vr')` returned **false** in this environment (no headset or runtime). The XR code (session start, controller selection, thumbstick locomotion, hand-held time panel) is implemented but **has not been run**. |
 
-Not tested:
+The following have not been tested:
+
 - any headset;
 - the prototype at interactive frame rates on a GPU, since headless software rendering was used;
 - use by people (no user study).

@@ -16,8 +16,7 @@ node_modules/
 *.log
 
 # Local only (never published)
-# superseded work and internal notes
+# local working files
 archive/
 # raw dataset, downloaded separately (see README)
 AGRICAM_Dataset/
-.claude/

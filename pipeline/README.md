@@ -1,36 +1,51 @@
 # Data pipeline
 
-Turns the published AGRICAM dataset into the derived tables in `../data/` and the JSON the app loads
-(`../app/data/`). Everything is derived from the dataset and does not modify it. The raw dataset is only
-needed to re-run these steps; the derived files are committed. It is looked up at `../AGRICAM_Dataset/`
-(inside the repository, git-ignored); override with `--dataset PATH` or the `AGRICAM_DATASET` environment variable.
-Requires Python >= 3.10 (`pip install -r ../requirements.txt`).
+This pipeline converts the published AGRICAM dataset into the derived tables in `data/` and the JSON
+files in `app/data/`. It reads the source dataset without modifying it. The derived files are committed
+to the repository, so the raw dataset is needed only to rebuild outputs that depend on it.
+
+## Run the pipeline
+
+Use Python ≥ 3.10. From the repository root, install the dependencies and run the scripts in order:
 
 ```bash
-python3 build_observations.py             # data/pollination_observations.csv, visit_events.csv, env_readings_linked.csv, traversals.csv, build_checks.txt
-python3 observation_age.py                # data/observation_age_*  (secondary: age of the latest observation per station)
-python3 export_prototype_data.py          # app/data/observations_<tunnel>_<date>.json (+ datasets.json); published hive distances only
-python3 export_relative_coordinates.py    # data/station_coordinates_relative.csv; reads only app/data, no dataset needed
+python3 -m pip install -r requirements.txt
+python3 pipeline/build_observations.py
+python3 pipeline/observation_age.py
+python3 pipeline/export_prototype_data.py
+python3 pipeline/export_relative_coordinates.py
 ```
 
-| Script | Role |
+By default, the build and prototype-export scripts look for the raw dataset in `AGRICAM_Dataset/` at
+the repository root (git-ignored). Use `--dataset PATH` with either script, or set `AGRICAM_DATASET`, to
+specify another location. The observation-age script reads the derived tables; the relative-coordinate
+export reads only `app/data/` and can run independently using the committed files.
+
+| Script | Role and outputs |
 |---|---|
-| `agricam_io.py` | Loaders and constants. Reproduces the dataset's visit rule and reading-to-clip rule. |
-| `build_observations.py` | Integrated pollination-observation table and consistency checks (the numbers quoted in the paper) |
-| `observation_age.py` | Observation-age summary (median 24-33 min per tunnel-day) |
-| `export_prototype_data.py` | Per-tunnel-day JSON for the app: observations, native image-plane flowers/tracks/visits |
-| `export_relative_coordinates.py` | Station positions in tunnel-local, relative coordinates |
+| `agricam_io.py` | Shared loaders and constants, including the dataset's visit-detection and microclimate-assignment rules |
+| `build_observations.py` | Writes `pollination_observations.csv`, `visit_events.csv`, `env_readings_linked.csv`, `traversals.csv` and `build_checks.txt` to `data/`; the checks support the numbers reported in the paper |
+| `observation_age.py` | Writes `data/observation_age_*`: summaries of the time since each station's latest observation |
+| `export_prototype_data.py` | Writes `app/data/observations_<tunnel>_<date>.json` and `datasets.json`, including flower detections, tracks and visits in 2D camera coordinates |
+| `export_relative_coordinates.py` | Writes `data/station_coordinates_relative.csv` with station positions in tunnel-local coordinates |
+
+All output paths above are relative to the repository root. See the
+[data dictionary](../docs/pollination_observation.md) for field definitions.
 
 ## Processing decisions
 
-- **No filtering.** All 1,285 station visits are kept; the 09:00-17:00 window is a flag.
-- **Visit events.** The dataset's own rule, reproduced exactly (`data/build_checks.txt`).
-- **Microclimate.** Readings are linked with the dataset's own rule (within 60 s after clip start)
-  and averaged per observation; nothing is imputed.
-- **Traversals.** A new traversal starts at a direction reversal, a repeated station, or a gap of
-  more than 10 min.
-- **Schematic geometry.** Tunnel width, row spacing, plant geometry and camera view extent are
-  schematic in both the figures and the app, because the dataset does not record them.
-  Bee and flower coordinates are never placed in 3D.
-- **No geographic coordinates.** Positions are along-row distances from the row's reference end. Hive distance is
-  the published per-row value (55 m Row A, 120 m Row B).
+- **Observation coverage.** The integrated table retains all 1,285 station visits and flags those within
+  the monitoring window, from 09:00 to before 17:00. The app export includes only observations within
+  this window and offers traversals with at least five observations in its time selector.
+- **Visit events.** Events follow the dataset's visit-detection rule. Consistency checks are recorded in
+  `data/build_checks.txt`.
+- **Microclimate.** Each reading is assigned to the most recent clip from the same row that started no
+  more than 60 s earlier. Readings are averaged per observation; missing values are not imputed.
+- **Traversals.** A new traversal starts when the direction reverses, a station repeats, or the gap
+  between clips exceeds 10 min.
+- **Geometry.** Station order and along-row positions come from the dataset. Tunnel width, row spacing,
+  plant geometry and any illustrated camera-view extent are schematic. Bee and flower coordinates
+  remain in the 2D camera view and are never projected into 3D.
+- **Relative coordinates.** Positions are along-row distances from the row's reference end. No geographic
+  coordinates are exported. Hive distances are the published values for each row: 55 m for Row A and
+  120 m for Row B.

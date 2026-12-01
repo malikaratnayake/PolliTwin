@@ -1,8 +1,8 @@
 """Figure 1: from automated pollination monitoring to an immersive digital twin.
 
-ARCHIVAL: kept to document how panels A and B were drawn. It does not run from this repository:
-it needs the panel C screenshot figures/screenshots/fig1_c_twin.png (not committed) and writes
-figures/fig1.*, whereas the paper uses figures/fig_teaser.{pdf,png} as exported.
+Draws panels A and B and combines them with a screenshot of the prototype as panel C. It needs
+the panel C screenshot figures/screenshots/fig1_c_twin.png, which is not included in this
+repository, and writes figures/fig1.*. The paper uses figures/fig_teaser.{pdf,png}.
 
 A  AGRICAM monitoring (schematic). Polytunnel B with its three crop rows, the suspended track, the AGRICAM robot
    and the 35 monitoring stations at their recorded positions along the row (data/pollination_observations.csv,

@@ -1,6 +1,6 @@
 // Reproducible prototype screenshots for Figures 1 and 2 (WIDgiT 2027 paper).
 //
-// Drives headless Chrome over the DevTools protocol (same approach as prototype/tools/interaction_test.mjs),
+// Drives headless Chrome over the DevTools protocol (same approach as app/tools/interaction_test.mjs),
 // loads each prototype state from a URL, waits for the page's ready flag, and saves a PNG plus a JSON sidecar
 // with the state and any screen positions queried through the prototype's read-only test hooks (window.proto).
 // The prototype itself is not modified.
@@ -8,7 +8,7 @@
 // Usage (prototype served on 127.0.0.1:8765 from app):
 //   node --experimental-websocket capture_figure_screenshots.mjs [--scale 3] [--only fig2_] [--out screenshots]
 //
-// Every state is a URL of the prototype (parameters documented in prototype/README.md):
+// Every state is a URL of the prototype (parameters documented in app/README.md):
 //   trav=<traversal id>   station=<n>   view=...  cam=x,y,z & look=x,y,z (free viewpoint)   fov=<deg>
 //   ui=0 (hide desktop overlays)   map=1 (show the world-in-miniature when ui=0)   playat=<video frame>
 import { spawn } from 'node:child_process';
