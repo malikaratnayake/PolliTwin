@@ -2,6 +2,7 @@
   "name": "pollitwin",
   "private": true,
   "type": "module",
+  "license": "GPL-3.0-only",
   "description": "Retrospective, immersive-capable digital twin for investigating insect pollinator behaviour (case study of the WIDgiT 2027 workshop paper)",
   "engines": { "node": ">=20" },
   "scripts": {
