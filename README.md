@@ -8,22 +8,29 @@
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776AB)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933)
 
-**PolliTwin is an immersive digital twin prototype for exploring observed flower visitation in its
-crop environment.**
+**PolliTwin is a retrospective, immersive-capable digital twin for investigating insect pollinator
+behaviour in its crop environment.**
 
-Automated camera systems record honeybee movements and flower visits at high resolution, but the results are
-usually presented as plots or individual video clips. PolliTwin brings these observations into a shared
-spatial context: a WebXR/three.js representation of a commercial blueberry polytunnel block, with both
-monitored tunnels among its 25 polytunnels. It combines
-honeybee trajectories, flower-visitation events, flower detections and local microclimate readings from
-the published [AGRICAM Blueberry Pollinator Monitoring Dataset](https://doi.org/10.26180/35233936). Users can locate observed activity, inspect the insect–flower
-interactions behind each count, and compare monitoring passes within the same crop environment.
+Automated monitoring now records insect activity, movement and flower visitation at fine spatial and
+temporal resolution, but interpreting these observations requires their physical, biological and
+environmental context, which is hard to see in maps, statistical plots or individual camera recordings.
+PolliTwin places automated observations in that context: a WebXR/three.js representation of a commercial
+blueberry polytunnel block (25 polytunnels, including the two monitored ones) that brings together monitoring
+locations, detected flowers, honeybee trajectories, flower-visitation events and microclimate measurements
+from the published [AGRICAM Blueberry Pollinator Monitoring Dataset](https://doi.org/10.26180/35233936).
+Researchers can move between crop-row overviews and individual monitoring locations, connect aggregate
+activity patterns to the insect–flower interactions behind them, and compare monitoring periods while
+seeing how recently each location was observed.
 
-This repository accompanies the paper *Towards Immersive Digital Twins for Pollination Monitoring in
-Agriculture* (WIDgiT 2027 workshop, IEEE VR; link to be added). It contains the prototype, its derived data,
-the data-processing pipeline and tests. The prototype runs entirely from the included files; the AGRICAM
-dataset is downloaded separately and is needed only to rebuild the derived data
-([Dataset](#dataset-download-separately)).
+This repository accompanies the paper *Immersive Digital Twins for Understanding Insect Pollinator
+Behaviour* (M. N. Ratnayake, M. A. K. Raiaan and A. Dorin; WIDgiT 2027 workshop, IEEE VR; link to be
+added). The paper identifies three opportunities for immersive digital twins in pollinator ecology:
+contextualising pollinator behaviour, exploring dynamic ecological interactions, and connecting ecological
+processes across spatial and temporal scales. It illustrates them with PolliTwin as its case study
+(Section 3), and sets out design considerations and research directions. This repository contains the
+prototype, its derived data, the data-processing pipeline and tests. The prototype runs entirely from the
+included files. The AGRICAM dataset is downloaded separately and is needed only to rebuild the derived
+data ([Dataset](#dataset-download-separately)).
 
 ![Starting beside the managed hives, walking into the nearest monitored polytunnel, selecting a station, playing its camera view, stepping through traversals, replaying the robot, travelling by map to the other tunnel and viewing the whole site](app/screenshots/navigation_tour.gif)
 
@@ -40,11 +47,13 @@ step through traversals at the same station, replay the robot's traversal, use t
 - [Quick start](#quick-start)
 - [The investigation workflow](#the-investigation-workflow)
 - [Scope and status](#scope-and-status)
+- [The case study in numbers](#the-case-study-in-numbers)
 - [Data](#data)
 - [Dataset (download separately)](#dataset-download-separately)
 - [Rebuilding the data and running the tests](#rebuilding-the-data-and-running-the-tests)
 - [Repository layout](#repository-layout)
 - [How to cite](#how-to-cite)
+- [Acknowledgements](#acknowledgements)
 - [Licence](#licence)
 
 ## Quick start
@@ -71,8 +80,10 @@ port forwarding. The included `pages` workflow publishes `app/` with GitHub Page
 
 ## The investigation workflow
 
-The prototype supports a four-step workflow for growers, agronomists and researchers investigating
-spatial differences in observed flower visitation. A *traversal* is a monitoring pass along the row.
+The prototype supports a four-step workflow for researchers investigating spatial and temporal differences
+in observed pollinator activity. It moves from the crop row to a single monitoring location, then to the
+insect–flower interactions recorded there, then across monitoring periods. A *traversal* is one monitoring
+pass of the camera robot along the row.
 
 | Step | Question | In the twin |
 |---|---|---|
@@ -105,10 +116,33 @@ spatial differences in observed flower visitation. A *traversal* is a monitoring
 |---|---|
 | **Tested** | Desktop browser (Chrome). Run in CI on every push: 1,570 station-state checks across all four tunnel-days, the replay motion model, 1,580 shared-clock checks and the site layout (`npm test`), and 41 Python tests of the pipeline rules and the released data, including a check that no geographic coordinate is published (`npm run test:py`). Run locally: 32 scripted interaction checks with real keyboard and mouse events in headless Chrome ([`app/tools/interaction_test_report.txt`](app/tools/interaction_test_report.txt)). Rebuilding from the published dataset (version 1) reproduces the committed data byte for byte. |
 | **Implemented, not tested** | Headset use. The WebXR code (session start, controller selection, thumbstick locomotion, hand-held time panel) has not yet been run on a headset or in an XR emulator, and frame rates with all 25 tunnels on a standalone headset are unknown. The *VR NOT SUPPORTED* label in the GIF appears because headless Chrome has no XR runtime. |
-| **Out of scope** | PolliTwin is a research prototype, not an evaluated or operational system. There is no user study, no live AGRICAM connection, and no simulation or prediction. |
+| **Out of scope** | PolliTwin is a retrospective research prototype, not an evaluated or operational system. There is no user study, no live AGRICAM connection (no dynamic synchronisation), and no simulation or prediction. Headset-based interaction and comparative evaluation are future work. |
+| **Research directions, not implemented** | The paper's Figure 1 illustrates opportunities beyond this prototype, which PolliTwin does **not** provide: 3D insect flight trajectories and insect-location viewpoints, landmark visibility and occlusion, measured shade and illumination, airflow or humidity fields, reduced-speed replay of 3D flower approaches, and scale transitions down to individual plants and flowers. In PolliTwin, bee and flower positions stay in 2D camera coordinates. |
 
 Flower visits indicate **visitation only**, not pollen transfer or fruit set. The prototype does not label any
 location as under-pollinated.
+
+## The case study in numbers
+
+The figures reported in Section 3 of the paper are reproduced by the pipeline from the published dataset
+and can be checked in [`data/build_checks.txt`](data/build_checks.txt) and
+[`data/observation_age_summary.txt`](data/observation_age_summary.txt).
+
+| | Row A (tunnel 16) | Row B (tunnel 8) | Total |
+|---|---|---|---|
+| Monitoring locations (stations) | 40 | 35 | 75 |
+| Monitored row length (AGRICAM paper) | ~90 m | ~81 m | |
+| Traversals, 29 + 30 July 2025 | 8 + 17 | 11 + 15 | 51 |
+| Observations (~30 s each), all / 09:00–17:00 | | | 1,285 / 1,255 |
+| Honeybee trajectories (09:00–17:00) | | | 1,966 |
+| Flower-visitation events (09:00–17:00) | | | 1,013 |
+| Observations with no detected honeybee (09:00–17:00) | | | 569 |
+| Microclimate measurements linked to observations | | | 3,803 |
+| Median observation age, 29 / 30 July | 33 / 29 min | 24 / 24 min | 24–33 min |
+
+*Observation age* is the time since the latest observation at the same station. It reflects the
+asynchronous sampling of a single mobile camera, and the prototype shows it by fading older observations
+and marking unobserved stations.
 
 ## Data
 
@@ -130,7 +164,7 @@ before 17:00; the integrated observation table retains all station visits. See
   [`data/station_coordinates_relative.csv`](data/station_coordinates_relative.csv). No latitude, longitude
   or other geographic coordinate is stored or used.
 - **Hive distance** in the observation panel is the published value for each row (Row A 55 m, Row B 120 m;
-  AGRICAM dataset paper, Sec. 2.2), one value per row. The hive marker in the scene is the point derived from
+  AGRICAM paper, arXiv:2608.29237, Sec. 2.2), one value per row. The hive marker in the scene is the point derived from
   the published per-station distances, labelled as derived.
 - **Measured and schematic geometry.** Station order, along-row positions and the north ends of the
   monitored rows are measured. The row pitch and the placement of the tunnels are derived; the south ends,
@@ -200,13 +234,14 @@ tests/        Python tests: pipeline rules, released-data privacy and consistenc
 
 If you use PolliTwin or its derived data, please cite the paper:
 
-> M. Ratnayake *et al.* Towards Immersive Digital Twins for Pollination Monitoring in Agriculture.
-> *WIDgiT 2027 workshop, IEEE Conference on Virtual Reality and 3D User Interfaces (IEEE VR)*, 2027.
+> M. N. Ratnayake, M. A. K. Raiaan and A. Dorin. Immersive Digital Twins for Understanding Insect
+> Pollinator Behaviour. *WIDgiT 2027 workshop, IEEE Conference on Virtual Reality and 3D User Interfaces
+> (IEEE VR)*, 2027.
 
 ```bibtex
-@inproceedings{ratnayake2027pollitwin,
-  title     = {Towards Immersive Digital Twins for Pollination Monitoring in Agriculture},
-  author    = {Ratnayake, Malika and others},
+@inproceedings{ratnayake2027immersive,
+  title     = {Immersive Digital Twins for Understanding Insect Pollinator Behaviour},
+  author    = {Ratnayake, Malika Nisal and Raiaan, Mohaimenul Azam Khan and Dorin, Alan},
   booktitle = {2027 IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops (VRW)},
   series    = {WIDgiT Workshop},
   year      = {2027},
@@ -233,6 +268,11 @@ shown in the prototype:
   url       = {https://doi.org/10.26180/35233936}
 }
 ```
+
+## Acknowledgements
+
+This work was supported by the Australian Research Council Linkage Projects funding scheme (project
+LP210200213), the Australian Blueberry Growers' Association and Costa Group.
 
 ## Licence
 

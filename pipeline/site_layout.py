@@ -123,7 +123,7 @@ def build(dataset: Path) -> dict:
                          "provenance": "schematic",
                          "method": f"south end not documented: {SOUTH_MARGIN_M:.0f} m past each monitored row's "
                                    "southernmost station, then the same straight-line interpolation/extrapolation",
-                         "note": "the manuscript row lengths (~90 m A, ~81 m B) are shorter than the southernmost "
+                         "note": "the AGRICAM paper's row lengths (~90 m A, ~81 m B) are shorter than the southernmost "
                                  "stations' published distances from the north end (93.5 m, 85.6 m)"},
         "monitored": monitored,
         "hive": {"x": round(hive["x"], 2), "z": round(hive["z"], 2), "provenance": "derived",

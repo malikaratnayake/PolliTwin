@@ -35,7 +35,7 @@ derived tables. The relative-coordinate export reads only `app/data/` and runs w
 | Script | Role and outputs |
 |---|---|
 | `agricam_io.py` | Shared loaders and constants, including the dataset's visit-detection and microclimate-assignment rules |
-| `build_observations.py` | Writes `pollination_observations.csv`, `visit_events.csv`, `env_readings_linked.csv`, `traversals.csv` and `build_checks.txt` to `data/`; the checks support the numbers reported in the paper |
+| `build_observations.py` | Writes `pollination_observations.csv`, `visit_events.csv`, `env_readings_linked.csv`, `traversals.csv` and `build_checks.txt` to `data/`; the checks reproduce the case-study numbers reported in Section 3 of the paper |
 | `observation_age.py` | Writes `data/observation_age_*`: summaries of the time since each station's latest observation |
 | `export_prototype_data.py` | Writes `app/data/observations_<tunnel>_<date>.json` and `datasets.json`, including flower detections, tracks and visits in 2D camera coordinates |
 | `site_layout.py` | Writes `app/data/site_layout.json`: places Row B relative to Row A from the published station-to-hive distances, and all 25 tunnels from the derived row pitch and north-end line |

@@ -26,6 +26,7 @@ app/media/
 # paper and figure work, kept locally (not part of the published environment)
 figures/
 paper/
+/*.pdf
 scripts/
 data_provenance.md
 figure_captions.tex

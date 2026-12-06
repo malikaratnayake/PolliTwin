@@ -18,7 +18,7 @@ Measured, derived and schematic:
   along_row_m, dist_from_north_end_m   measured (published distance_from_north_end_m, 0.1 m)
   dist_to_south_end_m                  approximate: the south end is not documented; the drawn tunnel
                                        ends 2 m past the southernmost station
-  row_hive_distance_m                  published, one value per row (AGRICAM manuscript Sec. 2.2: 55 m Row
+  row_hive_distance_m                  published, one value per row (AGRICAM paper Sec. 2.2: 55 m Row
                                        A, 120 m Row B); it is not a per-station distance
   tunnel_number, crop_row              site facts (grower): Row A = crop row 48 in tunnel 16,
                                        Row B = crop row 24 in tunnel 8

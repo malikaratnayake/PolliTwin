@@ -74,7 +74,7 @@ export function stepTraversal(index, travIdx, tRef, dir) {
 //  - south end: NOT documented; ends.southM is the schematic south end of the drawn tunnel, so a
 //    distance to it is approximate;
 //  - hives: the published distance from this row to the nearest managed hives (meta.hive.rowDistanceM;
-//    AGRICAM manuscript: 55 m for Row A, 120 m for Row B). One value per row, shown as context only.
+//    AGRICAM paper: 55 m for Row A, 120 m for Row B). One value per row, shown as context only.
 // ends = { northM, southM }: metres from the northernmost station to the north end (published) and
 // from the north end to the drawn south end (schematic).
 export function stationDistances(station, meta, ends) {

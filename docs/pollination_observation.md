@@ -1,6 +1,7 @@
 # The pollination observation: an environment-centred data unit
 
-This note defines the representation used in the workshop paper. It describes how directly
+This note defines the representation used by PolliTwin, the case study (Section 3) of the paper
+*Immersive Digital Twins for Understanding Insect Pollinator Behaviour*. It describes how directly
 observed pollination activity from AGRICAM is attached to the physical structure of a
 protected-cropping environment, keeping each data stream at its native resolution. Everything
 here is built from the published AGRICAM dataset (<https://doi.org/10.26180/35233936>) by `pipeline/build_observations.py`.
@@ -19,8 +20,8 @@ polytunnel (Tunnel A, Tunnel B)
 
 | Element | Source | Status |
 |---|---|---|
-| Tunnels, three rows per tunnel, robot beside the outer row | AGRICAM manuscript Sec. 2.2, Fig. 4 | documented; drawn schematically |
-| Monitored-row length (~90 m, ~81 m) | manuscript Sec. 2.2 | documented, approximate |
+| Tunnels, three rows per tunnel, robot beside the outer row | AGRICAM paper (arXiv:2608.29237) Sec. 2.2, Fig. 4 | documented; drawn schematically |
+| Monitored-row length (~90 m, ~81 m) | AGRICAM paper Sec. 2.2 | documented, approximate |
 | Station order | station number (RFID tags) | exact |
 | Station position x_k | `tables/video_locations.csv` `distance_from_end_m` | measured; published along-row distance from the row's reference end, a relative coordinate (0.1 m reported, accuracy not stated); 1.7–2.5 m apart, mean 2.2 m |
 | Tunnel width/height, row spacing, relative tunnel placement | not in dataset | schematic only |
@@ -99,19 +100,21 @@ Linked tables (native resolution):
 - Every visit event resolves to a flower detection in the same clip.
 - All 3,803 assigned readings fall on the same station as the dataset's own `station` column;
   96 readings were taken between stops and belong to no observation.
-- In-window totals match the manuscript: 1,966 bee tracks and 1,013 visits.
+- In-window totals match the published totals: 1,966 bee tracks and 1,013 visits (also reported in
+  Section 3 of the PolliTwin paper, with 1,255 in-window observations and 569 without a detected honeybee).
 - In-window observations missing a stream: 9 without flower data and 6 without linked microclimate.
   1,245 of 1,255 carry all layers.
 - Traversals: 31 passes cover at least 30 stations, each lasting about 30 min (median 29.8 min,
   range 27.8–39.5).
 
-## 6. Two levels of detail used in the figure
+## 6. Two levels of detail
 
 - **Observation level (detailed):** the image-plane content of one observation (flowers, tracks,
-  visit frames) together with its physical, temporal and environmental frame (Fig. B, C tiles).
-- **Summary level:** each observation reduced to counts placed at its station: flowers
-  (window shade), honeybee tracks (dots), tracks with ≥1 visit (blue dots), temperature (tile on
-  the track) (Fig. C plan, D).
+  visit frames) together with its physical, temporal and environmental frame. In the prototype this is
+  the station's observation panel and its 2D camera view.
+- **Summary level:** each observation reduced to counts placed at its station. In the prototype these
+  are the beads above each station and the map tiles, coloured by the active layer (flower visits, bee
+  tracks, flowers detected or temperature).
 
-These levels of detail are a property of the representation that an immersive implementation
-could use. They are not a claim about how such an implementation should behave.
+Moving between the two levels connects aggregate activity patterns along the row with the individual
+insect–flower interactions behind them.

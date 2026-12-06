@@ -2,7 +2,7 @@
   "name": "pollitwin",
   "private": true,
   "type": "module",
-  "description": "Immersive digital twin prototype for pollination monitoring (WIDgiT 2027 workshop paper)",
+  "description": "Retrospective, immersive-capable digital twin for investigating insect pollinator behaviour (case study of the WIDgiT 2027 workshop paper)",
   "engines": { "node": ">=20" },
   "scripts": {
     "serve": "python3 -m http.server 8765 --directory app --bind 127.0.0.1",

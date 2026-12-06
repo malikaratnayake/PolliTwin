@@ -1,11 +1,11 @@
 // Geometry and style of the prototype polytunnel.
 //
-// MEASURED (from the AGRICAM data / manuscript):
+// MEASURED (from the AGRICAM dataset and the AGRICAM paper, arXiv:2608.29237):
 //   - station order (RFID) and station positions along the row: data/observations_*.json -> stations[].x
 //     (metres from the row's northernmost station; published dataset)
-//   - monitored-row length ~81 m (Tunnel B, manuscript Sec. 2.2)
+//   - monitored-row length ~81 m (Tunnel B, AGRICAM paper Sec. 2.2)
 //   - three crop rows per tunnel; AGRICAM on a suspended track beside the outer row, filming its
-//     camera-facing side (manuscript Fig. 4)
+//     camera-facing side (AGRICAM paper Fig. 4)
 // SCHEMATIC (not recorded in the dataset; chosen only to make the scene legible):
 //   - everything else below marked "schematic".
 //

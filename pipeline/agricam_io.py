@@ -21,7 +21,7 @@ APP_DATA = REPO / "app" / "data"     # JSON loaded by the prototype (committed)
 DEFAULT_DATASET = Path(os.environ.get("AGRICAM_DATASET", REPO / "AGRICAM_Dataset"))
 
 FPS = 30                      # video frame rate (dataset README)
-CLIP_SECONDS = 30             # nominal clip length (manuscript: 29.76 s measured median)
+CLIP_SECONDS = 30             # nominal clip length (AGRICAM paper: 29.76 s measured median)
 ENV_ASSIGN_SECONDS = 60       # dataset rule: a reading belongs to the clip started <= 60 s earlier
                               # (code/build_source_microclimate.py, MONITORING_SECONDS_PER_VIDEO)
 VISIT_MIN_FRAMES = 20         # dataset visit rule (code/build_dataset.py, count_flower_visits)
@@ -29,7 +29,7 @@ VISIT_MAX_MERGE_GAP = 4       # absences of < 5 frames are merged
 TRAVERSAL_BREAK_MINUTES = 10  # a gap longer than this between clips starts a new traversal
 WINDOW = ("09:00:00", "17:00:00")  # monitoring window used by the dataset (inclusive, exclusive)
 
-TUNNEL_LENGTH_M = {"A": 90.0, "B": 81.0}   # manuscript Sec. 2.2: monitored rows ~90 m and ~81 m
+TUNNEL_LENGTH_M = {"A": 90.0, "B": 81.0}   # AGRICAM paper Sec. 2.2: monitored rows ~90 m and ~81 m
 
 
 # files of the published dataset (version 1) that the pipeline reads

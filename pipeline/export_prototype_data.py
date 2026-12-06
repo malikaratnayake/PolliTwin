@@ -26,7 +26,7 @@ from agricam_io import APP_DATA, DATA_OUT, DEFAULT_DATASET, TUNNEL_LENGTH_M, req
 
 PROTO_DATA = APP_DATA
 MIN_TRAVERSAL_OBS = 5      # traversals offered in the time selector (single home-station clips are kept as data)
-# Nearest managed hives, as published in the AGRICAM manuscript (Sec. 2.2): 55 m from Row A and
+# Nearest managed hives, as published in the AGRICAM paper (arXiv:2608.29237, Sec. 2.2): 55 m from Row A and
 # 120 m from Row B. Context only (one value per row); no station-level hive distances are exported.
 PUBLISHED_HIVE_M = {"A": 55, "B": 120}
 TUNNEL_DAYS = [("A", "2025-07-29"), ("A", "2025-07-30"), ("B", "2025-07-29"), ("B", "2025-07-30")]
@@ -123,7 +123,7 @@ def main(dataset: Path, tunnel: str, date: str) -> None:
             "robotMotionSource": "tables/station_timing.csv (median moving speed per direction; hold = 30 s clip + sensor lead)",
             # nearest managed hives: the published per-row value (context only, not per station)
             "hive": {"rowDistanceM": PUBLISHED_HIVE_M[tunnel]},
-            "hiveSource": "AGRICAM manuscript Sec. 2.2 (nearest managed hives 55 m from Row A, 120 m from Row B)",
+            "hiveSource": "AGRICAM paper (arXiv:2608.29237) Sec. 2.2 (nearest managed hives 55 m from Row A, 120 m from Row B)",
             "source": "AGRICAM Blueberry Pollinator Monitoring Dataset, version 1 (https://doi.org/10.26180/35233936); "
                       "pipeline/build_observations.py",
             "imagePlane": {"width": 1920, "height": 1080, "units": "px",

@@ -10,6 +10,9 @@ go from one tunnel to the other. It supports four steps:
 3. **What supports the count?** Inspect the detections and trajectories in the 2D camera view.
 4. **Does it persist?** Keep the station selected and step to other traversals.
 
+PolliTwin is the case study (Section 3, Figure 2) of the paper *Immersive Digital Twins for Understanding
+Insect Pollinator Behaviour* (WIDgiT 2027 workshop, IEEE VR); see the [repository README](../README.md#how-to-cite).
+
 The prototype has **not been evaluated with users or deployed as an operational digital twin**. It uses
 recorded observations, with no live AGRICAM connection, simulation or prediction. Flower visits indicate
 visitation; they do not establish pollen transfer, fruit set or pollination adequacy.
@@ -121,7 +124,7 @@ written.
   through the Row A and Row B north ends.
 - **South ends (schematic).** Not documented. The monitored tunnels are drawn 2 m past their southernmost
   station; the other tunnels' south ends are interpolated or extrapolated along a second straight line. The
-  manuscript row lengths (~90 m A, ~81 m B) are shorter than the stations' published distances from the
+  AGRICAM paper's row lengths (~90 m A, ~81 m B) are shorter than the stations' published distances from the
   north end (93.5 m, 85.6 m), so they are not used to draw the tunnels.
 - **Hives (derived).** Drawn at the fitted hive point, just north of the tunnel ends, with a sign saying
   it is derived. It is context only, not where the observed bees came from.
@@ -142,7 +145,7 @@ dashed guide on the floor to its nearest end.
 - **North end (published):** the dataset measures every station from the surveyed north-end marker
   (`distance_from_north_end_m`); the northernmost stations are 8.1 m (A) and 10.6 m (B) from it.
 - **South end (approximate):** not documented; see [Site layout](#site-layout).
-- **Hives (published, one value per row):** the AGRICAM manuscript (Sec. 2.2) gives the nearest managed
+- **Hives (published, one value per row):** the AGRICAM paper (arXiv:2608.29237, Sec. 2.2) gives the nearest managed
   hives as 55 m from Row A and 120 m from Row B. The panel shows this value. The hive marker in the scene is
   the derived point described above.
 
@@ -193,7 +196,7 @@ When replay is stopped, the robot is placed at the station of the traversal's la
 | Element | Status |
 |---|---|
 | Station order (RFID) and station positions along the row; north end of each monitored row | **measured** (published dataset, `distance_from_north_end_m`) |
-| Three rows per tunnel; robot beside the outer row filming its camera-facing side | **documented** (AGRICAM manuscript) |
+| Three rows per tunnel; robot beside the outer row filming its camera-facing side | **documented** (AGRICAM paper) |
 | 25 tunnels; Row A = crop row 48 (tunnel 16), Row B = crop row 24 (tunnel 8); north ends on one line | **site facts** (grower) |
 | Relative placement of the two monitored rows; row pitch (2.83 m); north ends of the other tunnels; hive position | **derived** from published distances (`pipeline/site_layout.py`) |
 | South ends of all tunnels | **schematic** (not documented) |
