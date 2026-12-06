@@ -1,6 +1,7 @@
 """Shared loaders and constants for the data pipeline.
 
-All inputs come from the published AGRICAM dataset (tables/ and source/). Nothing here
+All inputs come from the published AGRICAM Blueberry Pollinator Monitoring Dataset
+(https://doi.org/10.26180/35233936; tables/ and source/). Nothing here
 modifies the dataset. The raw dataset is only needed to rebuild the derived files in data/ and
 app/data/. It is looked up at AGRICAM_Dataset/ inside this repository (git-ignored) unless the
 AGRICAM_DATASET environment variable or --dataset says otherwise.
@@ -31,7 +32,7 @@ WINDOW = ("09:00:00", "17:00:00")  # monitoring window used by the dataset (incl
 TUNNEL_LENGTH_M = {"A": 90.0, "B": 81.0}   # manuscript Sec. 2.2: monitored rows ~90 m and ~81 m
 
 
-# files of the published dataset (v1) that the pipeline reads
+# files of the published dataset (version 1) that the pipeline reads
 REQUIRED_FILES = [
     "tables/monitoring_points.csv", "tables/video_locations.csv", "tables/station_positions.csv",
     "tables/station_timing.csv", "tables/insect_tracks.csv", "tables/flower_visits.csv",
@@ -41,12 +42,13 @@ REQUIRED_FILES = [
 
 
 def require_dataset(dataset: Path) -> Path:
-    """Fail early, with instructions, if the raw AGRICAM dataset is not where we were told."""
+    """Return the dataset path, or stop with download instructions if any required file is missing."""
     missing = [f for f in REQUIRED_FILES if not (Path(dataset) / f).is_file()]
     if missing:
         raise SystemExit(
             f"AGRICAM dataset not found or incomplete at {dataset}; missing: {', '.join(missing)}.\n"
-            "Download the published dataset and unpack tables.zip and source.zip as described in\n"
+            "Download the published dataset (https://doi.org/10.26180/35233936) and unpack tables.zip and\n"
+            "source.zip as described in "
             "AGRICAM_Dataset/DOWNLOAD.md, or pass --dataset PATH or set AGRICAM_DATASET.\n"
             "It is only needed to rebuild data/ and app/data/; the app runs from the committed files.")
     return Path(dataset)
@@ -57,8 +59,8 @@ def load_monitoring_points(dataset: Path) -> pd.DataFrame:
     mp["t_start"] = pd.to_datetime(mp["date"] + " " + mp["time_str"].str.zfill(6), format="%Y-%m-%d %H%M%S")
     vl = pd.read_csv(dataset / "tables" / "video_locations.csv")
     if "distance_from_north_end_m" in vl.columns:
-        # Published dataset (Figshare v1): metres from the north end of the polytunnel row. The twin
-        # measures positions from the northernmost station, so subtract that station's distance.
+        # distance_from_north_end_m: metres from the north end of the polytunnel row. Positions here are
+        # measured from the northernmost station, so subtract that station's distance.
         d = vl["distance_from_north_end_m"]
         vl["distance_from_end_m"] = (d - d.groupby(vl["row"]).transform("min")).round(1)
     vl = vl[["video_id", "distance_from_end_m"]]

@@ -1,12 +1,12 @@
 # Data pipeline
 
-This pipeline converts the published AGRICAM dataset into the derived tables in `data/` and the JSON
+This pipeline converts the published [AGRICAM Blueberry Pollinator Monitoring Dataset](https://doi.org/10.26180/35233936) into the derived tables in `data/` and the JSON
 files in `app/data/`. It reads the source dataset without modifying it. The derived files are committed
 to the repository, so the raw dataset is needed only to rebuild outputs that depend on it.
 
 ## Get the dataset
 
-Download the published AGRICAM dataset (v1) and unpack `tables.zip` and `source.zip` into
+Download the published dataset (version 1, <https://doi.org/10.26180/35233936>) and unpack `tables.zip` and `source.zip` into
 `AGRICAM_Dataset/` at the repository root, as described in
 [`AGRICAM_Dataset/DOWNLOAD.md`](../AGRICAM_Dataset/DOWNLOAD.md). The folder is git-ignored apart from that
 file. To keep the dataset elsewhere, pass `--dataset PATH` to the scripts that read it, or set
@@ -27,8 +27,8 @@ python3 site_layout.py
 python3 export_relative_coordinates.py
 ```
 
-With dataset v1, the rebuilt files are byte-identical to the committed ones (checked on 6 December 2026
-with the Figshare archives, so `git status` stays clean). `build_observations.py`,
+With dataset version 1, the rebuilt files are byte-identical to the committed ones, so `git status`
+stays clean. `build_observations.py`,
 `export_prototype_data.py` and `site_layout.py` read the dataset. The observation-age script reads the
 derived tables. The relative-coordinate export reads only `app/data/` and runs with the committed files.
 

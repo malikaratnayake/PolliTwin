@@ -3,7 +3,7 @@
 This note defines the representation used in the workshop paper. It describes how directly
 observed pollination activity from AGRICAM is attached to the physical structure of a
 protected-cropping environment, keeping each data stream at its native resolution. Everything
-here is built from the published AGRICAM dataset by `pipeline/build_observations.py`.
+here is built from the published AGRICAM dataset (<https://doi.org/10.26180/35233936>) by `pipeline/build_observations.py`.
 
 ## 1. The organising frame: the protected-cropping environment
 

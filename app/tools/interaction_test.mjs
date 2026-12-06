@@ -45,13 +45,22 @@ try {
   };
   await send('Runtime.enable');
   await send('Page.enable');
-  // headless start-up occasionally misses the first load; navigate again once if the page is not ready
-  for (let attempt = 0; attempt < 2; attempt++) {
-    await send('Page.navigate', { url: URL });
-    let ok = false;
-    for (let i = 0; i < 75; i++) { if ((await evaluate("document.body.dataset.ready || ''").catch(() => '')) === '1') { ok = true; break; } await sleep(200); }
-    if (ok) break;
+  // Load a page and wait until the app reports ready. A load can fail when the local test server drops a
+  // connection under load (headless start-up, several files requested at once); such a load is retried
+  // (up to 3 attempts), noted in the report, and its errors are not counted against the app.
+  async function load(url) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const before = errors.length;
+      await send('Page.navigate', { url });
+      for (let i = 0; i < 100; i++) {
+        if ((await evaluate("document.body.dataset.ready || ''").catch(() => '')) === '1') return;
+        await sleep(200);
+      }
+      const lost = errors.splice(before);
+      if (attempt < 3) results.push(`INFO  page load retried (attempt ${attempt} not ready${lost.length ? ': ' + lost.join(' | ') : ''}): ${url}`);
+    }
   }
+  await load(URL);
   check('page loaded, data rendered', (await evaluate("document.body.dataset.ready")) === '1',
     `${await evaluate('proto.data.observations.length')} observations, ${await evaluate('proto.index.traversals.length')} traversals`);
   const tun = await evaluate('proto.tunnels()');
@@ -227,17 +236,15 @@ try {
   check('Go to menu: Tunnel 8 (B) entrance puts the viewer at that tunnel and the time control on it',
     sg.active === 'B' && Math.abs(sg.rigZ - zB) < 3, `viewer z ${sg.rigZ.toFixed(1)}, tunnel centre z ${zB.toFixed(1)}`);
 
-  // older single-tunnel URL (data=<file>) still works: starts on Tunnel A, both tunnels loaded
+  // data=<file> URL: starts on that file's tunnel (A), both tunnels loaded
   const aUrl = URL.replace('index.html?', 'index.html?data=data/observations_A_2025-07-30.json&').replace('B_20250730_T05', 'A_20250730_T06');
-  await send('Page.navigate', { url: aUrl });
-  for (let i = 0; i < 100; i++) { await sleep(200); if ((await evaluate("document.body.dataset.ready || ''").catch(() => '')) === '1') break; }
+  await load(aUrl);
   const aMeta = await evaluate('JSON.stringify({t: proto.data.meta.tunnel, n: proto.data.stations.length, hive: proto.data.meta.hive.rowDistanceM, perStation: proto.data.stations.some((s) => "hiveM" in s), loaded: proto.tunnels().length})');
   check('data=<file> URL starts on Tunnel A (40 stations; published hive distance 55 m; no per-station hive data); both tunnels loaded',
     aMeta === '{"t":"A","n":40,"hive":55,"perStation":false,"loaded":2}', aMeta);
 
   // day selector: 29 July loads both tunnels for that day
-  await send('Page.navigate', { url: 'http://127.0.0.1:8765/index.html?day=2025-07-29' });
-  for (let i = 0; i < 100; i++) { await sleep(200); if ((await evaluate("document.body.dataset.ready || ''").catch(() => '')) === '1') break; }
+  await load('http://127.0.0.1:8765/index.html?day=2025-07-29');
   const d29 = await evaluate('JSON.stringify({day: proto.site().day, dates: proto.tunnels().map((t) => t.id), a: proto.data.meta.date, sel: document.getElementById("day").value})');
   check('day=2025-07-29 loads both tunnels for 29 July', d29 === '{"day":"2025-07-29","dates":["B","A"],"a":"2025-07-29","sel":"2025-07-29"}', d29);
   const start = await evaluate('(() => { const p = proto.pose(), h = proto.site().hive; return { eyeY: p.eyeY, toHivesM: Math.hypot(p.x - h.x, p.z - h.z), active: proto.state.active }; })()');
@@ -259,5 +266,6 @@ try {
   try { ws.close(); } catch {}
   chrome.kill();
   await sleep(300);
-  rmSync(profile, { recursive: true, force: true });
+  // Chrome may still be writing to its temporary profile while it exits: retry, and never fail the run on it
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch {}
 }

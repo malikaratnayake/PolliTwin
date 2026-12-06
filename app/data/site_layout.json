@@ -9,7 +9,7 @@
   "nTunnels": 25,
   "rowsPerTunnel": 3,
   "rowNumbering": "rows numbered from 1; tunnel k holds rows 3k-2, 3k-1, 3k; numbers increase along +z",
-  "source": "grower/authors via the user (2026-12-06); not part of the published dataset"
+  "source": "site facts from the grower; not part of the published dataset"
  },
  "rowPitchM": 2.8298,
  "tunnelPitchM": 8.4895,

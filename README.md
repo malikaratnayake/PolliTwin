@@ -16,7 +16,7 @@ usually presented as plots or individual video clips. PolliTwin brings these obs
 spatial context: a WebXR/three.js representation of a commercial blueberry polytunnel block, with both
 monitored tunnels among its 25 polytunnels. It combines
 honeybee trajectories, flower-visitation events, flower detections and local microclimate readings from
-the published **AGRICAM** dataset. Users can locate observed activity, inspect the insect–flower
+the published [AGRICAM Blueberry Pollinator Monitoring Dataset](https://doi.org/10.26180/35233936). Users can locate observed activity, inspect the insect–flower
 interactions behind each count, and compare monitoring passes within the same crop environment.
 
 This repository accompanies the paper *Towards Immersive Digital Twins for Pollination Monitoring in
@@ -103,7 +103,7 @@ spatial differences in observed flower visitation. A *traversal* is a monitoring
 
 | | |
 |---|---|
-| **Tested** | Desktop browser (Chrome). Run in CI on every push: 1,570 station-state checks across all four tunnel-days, the replay motion model, 1,580 shared-clock checks and the site layout (`npm test`), and 41 Python tests of the pipeline rules and the released data, including a check that no geographic coordinate is published (`npm run test:py`). Run locally: 32 scripted interaction checks with real keyboard and mouse events in headless Chrome ([`app/tools/interaction_test_report.txt`](app/tools/interaction_test_report.txt)). The rebuild from the published dataset (v1) was checked to reproduce the committed data byte for byte. |
+| **Tested** | Desktop browser (Chrome). Run in CI on every push: 1,570 station-state checks across all four tunnel-days, the replay motion model, 1,580 shared-clock checks and the site layout (`npm test`), and 41 Python tests of the pipeline rules and the released data, including a check that no geographic coordinate is published (`npm run test:py`). Run locally: 32 scripted interaction checks with real keyboard and mouse events in headless Chrome ([`app/tools/interaction_test_report.txt`](app/tools/interaction_test_report.txt)). Rebuilding from the published dataset (version 1) reproduces the committed data byte for byte. |
 | **Implemented, not tested** | Headset use. The WebXR code (session start, controller selection, thumbstick locomotion, hand-held time panel) has not yet been run on a headset or in an XR emulator, and frame rates with all 25 tunnels on a standalone headset are unknown. The *VR NOT SUPPORTED* label in the GIF appears because headless Chrome has no XR runtime. |
 | **Out of scope** | PolliTwin is a research prototype, not an evaluated or operational system. There is no user study, no live AGRICAM connection, and no simulation or prediction. |
 
@@ -115,7 +115,7 @@ location as under-pollinated.
 The prototype loads observations from `app/data/observations_<tunnel>_<date>.json`, with one file for each
 of four tunnel–date combinations: Tunnels A and B on 29–30 July 2025. Both tunnels of the selected day are
 shown in one scene of the whole block (25 tunnels), placed by `app/data/site_layout.json`; the day menu is
-populated from `app/data/datasets.json`. The pipeline derives these files from the published AGRICAM Blueberry Pollination Dataset
+populated from `app/data/datasets.json`. The pipeline derives these files from the published AGRICAM Blueberry Pollinator Monitoring Dataset
 (CC BY 4.0; [download separately](#dataset-download-separately)). Processing integrates station visits, links microclimate readings to clips, groups observations into
 traversals and thins trajectories to 15 points/s. The app exports include observations from 09:00 to
 before 17:00; the integrated observation table retains all station visits. See
@@ -140,14 +140,15 @@ before 17:00; the integrated observation table retains all station visits. See
 
 ## Dataset (download separately)
 
-The raw AGRICAM Blueberry Pollination Dataset is **not** distributed here. It is needed only to rebuild
+The raw AGRICAM Blueberry Pollinator Monitoring Dataset is **not** distributed here. It is needed only to rebuild
 the derived files in `data/` and `app/data/`; running the prototype and the tests does not need it.
 
-- Dataset: **[DATASET LINK / DOI — to be added]** (version 1, CC BY 4.0)
+- Dataset: **AGRICAM Blueberry Pollinator Monitoring Dataset**, version 1, Monash University, CC BY 4.0.
+  <https://doi.org/10.26180/35233936>
 - Described in: M. N. Ratnayake *et al.*, "AGRICAM: A Track-Mounted Crop Pollination Monitoring Robot",
   arXiv:2608.29237, 2026. <https://doi.org/10.48550/arXiv.2608.29237>
 
-Download `tables.zip`, `source.zip`, `README.txt` and `SHA256SUMS.txt`, and unpack the two archives into
+Download `tables.zip`, `source.zip`, `README.txt` and `SHA256SUMS.txt` from the dataset page, and unpack the two archives into
 [`AGRICAM_Dataset/`](AGRICAM_Dataset/DOWNLOAD.md) at the repository root. That folder is git-ignored
 apart from its `DOWNLOAD.md` file, which gives the steps and the expected layout. To keep the dataset elsewhere, use
 `--dataset PATH` or the `AGRICAM_DATASET` environment variable.
@@ -161,7 +162,7 @@ and Google Chrome. Re-recording the tour also needs ffmpeg.
 python3 -m pip install -r requirements.txt pytest
 
 npm run data                             # rebuild data/ and app/data/ from AGRICAM_Dataset/ (see pipeline/README.md)
-git status                               # with dataset v1 the rebuilt files match the committed ones
+git status                               # with dataset version 1 the rebuilt files match the committed ones
 
 npm test                                 # app state logic, all four tunnel-days, shared clock, site layout
 npm run test:py                          # pipeline rules and released-data checks
@@ -216,12 +217,26 @@ If you use PolliTwin or its derived data, please cite the paper:
 
 Page numbers and the DOI will be added when the proceedings are published.
 
-Please **also cite the AGRICAM Blueberry Pollination Dataset** (Ratnayake *et al.*), the source of all
-observations shown in the prototype. Use its repository URL and release, and its DOI once one is assigned.
+Please **also cite the AGRICAM Blueberry Pollinator Monitoring Dataset**, the source of all observations
+shown in the prototype:
+
+> M. N. Ratnayake, A. N. Toosi, J. Cook, R. Rader and A. Dorin (2026). AGRICAM Blueberry Pollinator Monitoring Dataset. Monash University. Dataset. https://doi.org/10.26180/35233936.v1
+
+```bibtex
+@misc{ratnayake2026agricamdata,
+  title     = {{AGRICAM} Blueberry Pollinator Monitoring Dataset},
+  author    = {Ratnayake, Malika Nisal and Toosi, Adel N. and Cook, James and Rader, Romina and Dorin, Alan},
+  year      = {2026},
+  publisher = {Monash University},
+  version   = {1},
+  doi       = {10.26180/35233936.v1},
+  url       = {https://doi.org/10.26180/35233936}
+}
+```
 
 ## Licence
 
-- **Derived data** (`data/`, `app/data/`): CC BY 4.0, following the AGRICAM dataset. See
+- **Derived data** (`data/`, `app/data/`): CC BY 4.0, following the [AGRICAM dataset](https://doi.org/10.26180/35233936). See
   [`DATA_LICENSE.md`](DATA_LICENSE.md).
 - **three.js** (`app/vendor/`): MIT, see [`app/vendor/LICENSE-three.txt`](app/vendor/LICENSE-three.txt).
 - **Code**: licence to be announced. Until a licence is added, all rights are reserved.

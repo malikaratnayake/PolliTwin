@@ -20,7 +20,7 @@ Measured, derived and schematic:
                                        ends 2 m past the southernmost station
   row_hive_distance_m                  published, one value per row (AGRICAM manuscript Sec. 2.2: 55 m Row
                                        A, 120 m Row B); it is not a per-station distance
-  tunnel_number, crop_row              site facts (grower/authors): Row A = crop row 48 in tunnel 16,
+  tunnel_number, crop_row              site facts (grower): Row A = crop row 48 in tunnel 16,
                                        Row B = crop row 24 in tunnel 8
   site_x_m, site_z_m                   derived: the rows' relative placement comes from the published
                                        station-to-hive distances (pipeline/site_layout.py)

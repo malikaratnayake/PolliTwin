@@ -3,7 +3,7 @@
 # Usage: tools/capture.sh <out_dir> [scale] [name-filter]
 #   serve the prototype first:  python3 -m http.server 8765 --bind 127.0.0.1   (from app)
 #   e.g. tools/capture.sh screenshots 1            all workflow views at 1600x1000
-#        tools/capture.sh screenshots/hires 2 7_   the Figure 1C view at 3200x2000
+#        tools/capture.sh screenshots/hires 2 7_   the 'figure' view at 3200x2000
 # Each view is a URL state, so every screenshot is reproducible.
 # Views follow the investigative workflow: WHERE (overview) -> WHAT (selected location) ->
 # EVIDENCE (camera-view observation) -> TIME (same location, another traversal).
@@ -34,7 +34,7 @@ shot 7_figure                  1600 1000 "view=figure&trav=$C&station=30&ui=0&ti
 shot 8_map_overview            1600 1000 "view=overview&trav=$C"
 shot 9_evidence_playback       1600 1000 "view=inspect&trav=$C&station=30&ui=0&playat=330"
 shot 10_layer_flowers          1600 1000 "view=station&trav=$C&station=30&layer=flowers"
-# Figure 2 workflow strip (paper): capture at scale 2 into screenshots/hires, e.g. tools/capture.sh screenshots/hires 2 f2_
+# workflow strip (WHERE, WHAT, EVIDENCE, PERSISTENCE), e.g. tools/capture.sh screenshots/hires 2 f2_
 shot f2_a_where                1600 1000 "view=overview&trav=$C&ui=0&map=1"
 shot f2_b_what                 1600 1000 "view=inspect&trav=$C&station=30&ui=0"
 shot f2_c_evidence             1600 1000 "view=inspect&trav=$C&station=30&ui=0&playat=480"

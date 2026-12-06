@@ -2,7 +2,7 @@
 //
 // MEASURED (from the AGRICAM data / manuscript):
 //   - station order (RFID) and station positions along the row: data/observations_*.json -> stations[].x
-//     (distance from the row's reference end, metres; published dataset)
+//     (metres from the row's northernmost station; published dataset)
 //   - monitored-row length ~81 m (Tunnel B, manuscript Sec. 2.2)
 //   - three crop rows per tunnel; AGRICAM on a suspended track beside the outer row, filming its
 //     camera-facing side (manuscript Fig. 4)

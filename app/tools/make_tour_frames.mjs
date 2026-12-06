@@ -183,5 +183,6 @@ try {
   try { ws.close(); } catch {}
   chrome.kill();
   await sleep(300);
-  rmSync(profile, { recursive: true, force: true });
+  // Chrome may still be writing to its temporary profile while it exits: retry, and never fail the run on it
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch {}
 }

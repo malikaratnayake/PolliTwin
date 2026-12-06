@@ -121,7 +121,7 @@ for (const { file, label } of datasets) {
           if (s.state === 'current') assert.equal(s.obs.trav, other.traversals[k].id);
           n++;
         }
-        // the stepped tunnel itself, at its own traversal end, is unchanged from the single-tunnel logic
+        // the stepped tunnel itself, at its own traversal end, has the same states as stationStates()
         assert.deepEqual([...stationStatesAt(index, i, trav._end)].map(([k2, v]) => [k2, v.state, v.obs && v.obs.id]),
           [...stationStates(index, i)].map(([k2, v]) => [k2, v.state, v.obs && v.obs.id]));
         // stepping: next from a traversal end goes to the following one; prev to the previous one (wrapping)

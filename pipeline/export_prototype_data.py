@@ -124,7 +124,8 @@ def main(dataset: Path, tunnel: str, date: str) -> None:
             # nearest managed hives: the published per-row value (context only, not per station)
             "hive": {"rowDistanceM": PUBLISHED_HIVE_M[tunnel]},
             "hiveSource": "AGRICAM manuscript Sec. 2.2 (nearest managed hives 55 m from Row A, 120 m from Row B)",
-            "source": "AGRICAM Blueberry Pollination Dataset (published tables); pipeline/build_observations.py",
+            "source": "AGRICAM Blueberry Pollinator Monitoring Dataset, version 1 (https://doi.org/10.26180/35233936); "
+                      "pipeline/build_observations.py",
             "imagePlane": {"width": 1920, "height": 1080, "units": "px",
                            "note": "flowers, trajectories and visits are 2D camera image-plane coordinates"},
             "window": "09:00-17:00 (in-window observations only)",
@@ -154,7 +155,7 @@ if __name__ == "__main__":
     days = [(a.tunnel, a.date)] if a.tunnel and a.date else TUNNEL_DAYS
     for tunnel, date in days:
         main(a.dataset, tunnel, date)
-    # index of available datasets for the prototype's tunnel/day selector
+    # index of the tunnel-day files, used by the prototype's day menu
     index = [{"file": f"data/observations_{t}_{d}.json", "label": f"Tunnel {t} · {int(d[8:])} Jul {d[:4]}"}
              for t, d in TUNNEL_DAYS if (PROTO_DATA / f"observations_{t}_{d}.json").exists()]
     (PROTO_DATA / "datasets.json").write_text(json.dumps(index, indent=1))

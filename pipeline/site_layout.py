@@ -5,14 +5,15 @@ unmonitored tunnels, in one shared scene.
 
 Inputs
 ------
-Published AGRICAM dataset v1, tables/station_positions.csv:
+AGRICAM Blueberry Pollinator Monitoring Dataset (version 1, https://doi.org/10.26180/35233936),
+tables/station_positions.csv:
   - distance_from_north_end_m: station position along its row, metres from the surveyed north-end
     marker of that row (dataset README, Locations; coordinates withheld by the dataset authors);
   - distance_to_hives_m: straight-line distance from the hive group to each station.
 Dataset README: the hives are one group outside the polytunnels, WEST of the rows and nearer their
 north ends.
 
-Site facts (from the grower/authors, given by the user on 2026-12-06; not in the published dataset):
+Site facts (from the grower; not in the published dataset):
   - the block has 25 polytunnels with 3 crop rows each; rows are numbered from 1, so tunnel k holds
     rows 3k-2, 3k-1 and 3k;
   - Row B is crop row 24 (tunnel 8) and Row A is crop row 48 (tunnel 16);
@@ -50,7 +51,7 @@ import pandas as pd
 
 from agricam_io import APP_DATA, DEFAULT_DATASET, TUNNEL_LENGTH_M, require_dataset
 
-N_TUNNELS = 25                       # site facts (user, 2026-12-06)
+N_TUNNELS = 25                       # site facts (grower)
 ROWS_PER_TUNNEL = 3
 CROP_ROW = {"A": 48, "B": 24}        # monitored rows: Row A = crop row 48 (tunnel 16), Row B = row 24 (tunnel 8)
 ROW_BEARING_DEG = 322.0              # dataset README: rows run at a bearing of about 322 degrees (NW-SE)
@@ -110,7 +111,7 @@ def build(dataset: Path) -> dict:
         "site": {
             "nTunnels": N_TUNNELS, "rowsPerTunnel": ROWS_PER_TUNNEL,
             "rowNumbering": "rows numbered from 1; tunnel k holds rows 3k-2, 3k-1, 3k; numbers increase along +z",
-            "source": "grower/authors via the user (2026-12-06); not part of the published dataset",
+            "source": "site facts from the grower; not part of the published dataset",
         },
         "rowPitchM": round(pitch, 4),
         "tunnelPitchM": round(pitch * ROWS_PER_TUNNEL, 4),

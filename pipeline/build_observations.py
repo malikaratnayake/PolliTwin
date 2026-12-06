@@ -101,7 +101,7 @@ def main(dataset: Path) -> None:
                   f"{n_mismatch == 0} (mismatching tracks: {n_mismatch}; total events {len(ev)}, "
                   f"published total {int(cmp.sum())})")
 
-    # attach flower image-plane position to each event (for figures)
+    # attach the visited flower's image-plane position and radius to each event
     fd = pd.read_csv(dataset / "tables" / "flower_detections.csv")
     ev = ev.merge(fd[["video_id", "flower_num", "cx", "cy", "radius"]].rename(columns={"video_id": "obs_id"}),
                   on=["obs_id", "flower_num"], how="left", validate="many_to_one")

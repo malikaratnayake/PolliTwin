@@ -73,8 +73,7 @@ URL parameters set the initial scene state for repeatable views:
 - `ui=0` hides the overlays; `timebar=1` keeps the traversal bar visible
 - `cam=x,y,z&look=x,y,z` sets an arbitrary viewpoint in the active tunnel's frame (`frame=site` for the
   site frame)
-- `data=data/observations_<tunnel>_<date>.json`, the single-tunnel form used before, still works: it sets
-  the day and the active tunnel
+- `data=data/observations_<tunnel>_<date>.json` sets the day and the active tunnel from one tunnel-day file
 
 ## Run on a headset
 
@@ -107,10 +106,10 @@ Record the device, browser, interaction method and what was verified.
 ## Site layout
 
 `app/data/site_layout.json` places all 25 tunnels. `pipeline/site_layout.py` derives it from the
-published dataset only (`tables/station_positions.csv`); no GPS or other geographic coordinate is read or
+published dataset only (<https://doi.org/10.26180/35233936>, `tables/station_positions.csv`); no GPS or other geographic coordinate is read or
 written.
 
-- **Site facts** (from the grower/authors, not in the dataset): 25 polytunnels with 3 crop rows each, rows
+- **Site facts** (from the grower, not in the dataset): 25 polytunnels with 3 crop rows each, rows
   numbered from 1 (tunnel *k* holds rows 3*k*−2 … 3*k*); Row B is crop row 24 (tunnel 8), Row A is crop
   row 48 (tunnel 16); the tunnels' north ends lie on one straight line.
 - **Relative placement of the two rows (derived).** The dataset gives each station's distance from the
@@ -131,8 +130,8 @@ written.
 
 Site frame: `x` runs along the rows from the north-end line (Row A's north-end marker = 0), `z` runs
 across the rows towards increasing crop-row numbers, and `y` is up. Each monitored tunnel keeps its own
-local frame, with `x` measured from the row's northernmost station (the data's axis), so station
-positions, views and the panel work as in the single-tunnel prototype.
+local frame, with `x` measured from the row's northernmost station (the data's axis); station positions,
+tunnel views and the panel are defined in that frame.
 
 ## Distances
 
@@ -162,11 +161,11 @@ tables. Each file includes:
 - observation times, counts, microclimate readings and data-availability flags;
 - flower detections, smoothed trajectories thinned to 15 points/s, and visit segments in 2D camera coordinates.
 
-The default dataset, Tunnel B on 30 July 2025, contains 341 observations within the monitoring window,
-35 stations and 11 selectable traversals. Only observations from 09:00 to before 17:00 are exported;
+The default day is 30 July 2025: Tunnel A has 332 observations within the monitoring window, 40 stations
+and 12 selectable traversals; Tunnel B has 341 observations, 35 stations and 11 selectable traversals. Only observations from 09:00 to before 17:00 are exported;
 traversals need at least five observations to appear in the selector. `app/data/datasets.json` lists
-the files and populates the day menu. No observations are hard-coded. The `rowLengthM` and `endOffsetM`
-fields in the observation files are no longer used by the app (tunnel ends come from the site layout).
+the files and populates the day menu. No observations are hard-coded. The app does not use the `rowLengthM` and
+`endOffsetM` fields in the observation files; tunnel ends come from the site layout.
 
 ## Levels of detail
 
@@ -195,7 +194,7 @@ When replay is stopped, the robot is placed at the station of the traversal's la
 |---|---|
 | Station order (RFID) and station positions along the row; north end of each monitored row | **measured** (published dataset, `distance_from_north_end_m`) |
 | Three rows per tunnel; robot beside the outer row filming its camera-facing side | **documented** (AGRICAM manuscript) |
-| 25 tunnels; Row A = crop row 48 (tunnel 16), Row B = crop row 24 (tunnel 8); north ends on one line | **site facts** (grower/authors) |
+| 25 tunnels; Row A = crop row 48 (tunnel 16), Row B = crop row 24 (tunnel 8); north ends on one line | **site facts** (grower) |
 | Relative placement of the two monitored rows; row pitch (2.83 m); north ends of the other tunnels; hive position | **derived** from published distances (`pipeline/site_layout.py`) |
 | South ends of all tunnels | **schematic** (not documented) |
 | Tunnel height, cover, hoop spacing, plant size and spacing, track height, gap between tunnels, ground | **schematic** (`src/config.js`, `src/scene.js`) |
@@ -208,13 +207,12 @@ Observation values are not interpolated between stations or between observation 
 ## Validation
 
 Run the commands below from `app/`. The interaction test requires a running local server and Chrome;
-set `CHROME` if the executable is not at the default macOS installation path. The recorded interaction
-results are from 30 November 2026.
+set `CHROME` if the executable is not at the default macOS installation path.
 
 | Test | Result |
 |---|---|
 | `node tests/state.test.mjs` | 1,570 station-state checks pass on all four tunnel-days (385 for Tunnel B, 30 July): every displayed observation is a real station visit at that station, never later than the selected traversal, and current/older/none states are correct. The per-station history holds only that station's own observation in each traversal. The replay motion model puts the robot at each station when its clip starts and keeps it on the row. **Shared clock:** at the end of every traversal of either tunnel, on both days, the other tunnel is in the traversal that had started by then and shows no later observation (1,580 states). **Site layout:** rows 24 and 48 are in tunnels 8 and 16, the north-end line passes through both north-end markers, all stations lie inside the drawn tunnels, and north-end distances equal the published ones. |
-| `node --experimental-websocket tools/interaction_test.mjs` | 32/32 pass in headless Chrome 158 (SwiftShader WebGL) using real dispatched mouse and keyboard events: 25 tunnels with both monitored tunnels loaded and no tunnel menu; walk and look; overview beads (visits, observed-zero, not observed); click-select; panel content; traversal button and key; coverage states; Esc; distances (published north end) and guide; replay at measured speed; layer switch (menu and `L`) re-encodes beads and map; clicking a map tile travels to and selects that station; clicking the camera view plays the clip and `P` stops it; clicking a Tunnel A tile travels across the block, selects the station and moves the time bar to Tunnel A without changing the time; `]` then steps Tunnel A and Tunnel B follows; the Go to menu; the older `data=` URL; the day menu; the ground-level start view beside the hives; no page or console errors. Report: `tools/interaction_test_report.txt` (6 December 2026) |
+| `node --experimental-websocket tools/interaction_test.mjs` | 32/32 pass in headless Chrome 158 (SwiftShader WebGL) using real dispatched mouse and keyboard events: 25 tunnels with both monitored tunnels loaded and no tunnel menu; walk and look; overview beads (visits, observed-zero, not observed); click-select; panel content; traversal button and key; coverage states; Esc; distances (published north end) and guide; replay at measured speed; layer switch (menu and `L`) re-encodes beads and map; clicking a map tile travels to and selects that station; clicking the camera view plays the clip and `P` stops it; clicking a Tunnel A tile travels across the block, selects the station and moves the time bar to Tunnel A without changing the time; `]` then steps Tunnel A and Tunnel B follows; the Go to menu; the `data=` URL; the day menu; the ground-level start view beside the hives; no page or console errors. Report: `tools/interaction_test_report.txt` |
 | `tools/capture.sh` | All screenshots are produced from URL states in headless Chrome |
 | WebXR | `navigator.xr.isSessionSupported('immersive-vr')` returned **false** in this environment (no headset or runtime). The XR code (session start, controller selection, thumbstick locomotion, hand-held time panel) is implemented but **has not been run**. |
 

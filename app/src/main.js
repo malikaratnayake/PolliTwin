@@ -41,8 +41,8 @@ scene.add(rig);
 
 // ---------------------------------------------------------------- data + scene content
 // Both monitored tunnels of the selected day are loaded into one scene of the whole block (25 tunnels).
-// URL: day=YYYY-MM-DD, tunnel=A|B (the tunnel the time control starts on). The older data=<file> form
-// still works and sets both. trav=<id> also selects its tunnel (ids start with A_ or B_).
+// URL: day=YYYY-MM-DD, tunnel=A|B (the tunnel the time control starts on). data=<file> (one tunnel-day
+// file) sets both. trav=<id> also selects its tunnel (ids start with A_ or B_).
 const fetchJSON = async (url) => (await fetch(url)).json();
 const layout = await fetchJSON('data/site_layout.json');
 applySite(layout);
@@ -378,8 +378,7 @@ function lookFrom(pos, target) {
   pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
   applyLook();
 }
-// Tunnel views are defined in the active tunnel's local frame (as in the single-tunnel prototype);
-// 'site' views in the site frame. cam/look URL parameters are local to the active tunnel unless
+// Tunnel views are defined in the active tunnel's local frame; 'site' views in the site frame. cam/look URL parameters are local to the active tunnel unless
 // frame=site.
 function setView(name, station) {
   const t = active();
