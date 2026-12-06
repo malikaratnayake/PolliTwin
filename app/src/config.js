@@ -9,24 +9,24 @@
 // SCHEMATIC (not recorded in the dataset; chosen only to make the scene legible):
 //   - everything else below marked "schematic".
 //
-// Coordinates: x = along the row (metres from the row's reference end, same axis as the data),
-// z = across the tunnel (+z towards the AGRICAM side), y = up.
+// Coordinates. The site (all 25 tunnels, data/site_layout.json) uses a tunnel-aligned frame: x = along
+// the rows from the north-end line towards the south end, z = across the rows (+z towards increasing
+// crop-row numbers), y = up. Each monitored tunnel has a local frame with the same axes: x = metres
+// from the row's northernmost station (same axis as the data), z = across the tunnel from its centre
+// (+z towards the monitored outer row and the AGRICAM track). applySite() fills in the across-row
+// geometry from the derived row pitch.
 
 export const GEOM = {
-  // Row ends are set at load time from the data (main.js): the recorded stations' span plus
-  // meta.endOffsetM at each end, so that rowEnd - rowStart = the documented row length (A ~90 m,
-  // B ~81 m). The split of the unrecorded margin between the two ends is approximate.
-  rowStart: -3.0,
-  rowEnd: 78.0,
-  halfWidth: 4.0,          // schematic: tunnel half-width (8 m tunnel)
+  halfWidth: 4.12,         // set by applySite: 1.5 row pitches less a schematic 0.25 m gap between tunnels
   wallHeight: 1.1,         // schematic
   apexHeight: 4.0,         // schematic
   hoopSpacing: 3.0,        // schematic
-  rowZ: [-2.6, 0.0, 2.6],  // schematic row spacing; index 2 is the monitored (outer) row
+  rowZ: [-2.83, 0.0, 2.83], // set by applySite from the derived row pitch; index 2 is the monitored (outer) row
   monitoredRow: 2,
   plantSpacing: 0.9,       // schematic
   canopyRadius: 0.45,      // schematic
-  trackZ: 3.45,            // schematic: track beside the monitored row
+  trackOffset: 0.85,       // schematic: track this far beyond the monitored row's axis (outer side)
+  trackZ: 3.68,            // = rowZ[2] + trackOffset; set by applySite
   trackY: 1.75,            // schematic: track height
   cameraY: 1.4,            // schematic: camera height on the robot
   viewWidth: 1.0,          // schematic: extent of the camera view on the canopy (NOT measured)
@@ -41,8 +41,8 @@ export const COLORS = {
   flowerLight: '#9fdfc5',
   ink: '#0b0b0b', ink2: '#52514e', muted: '#898781',
   background: '#e8ecef',
-  ground: '#d9d3c6', aisle: '#cfc8b8',
-  cover: '#ffffff', hoop: '#a3a19b', track: '#57554f', robot: '#1f1e1c',
+  ground: '#d9d3c6', aisle: '#cfc8b8', grass: '#9fb38a', hive: '#e9b949',
+  cover: '#ffffff', monitored: '#3f86d8', hoop: '#a3a19b', track: '#57554f', robot: '#1f1e1c',
   pot: '#4d4b47', canopy: ['#6f9a5b', '#7aa364', '#668f53'],
   stationCurrent: '#2f2e2b', stationOlder: '#b9b7ae', stationNone: '#d6d4cc', selected: '#2a78d6',
 };
@@ -55,8 +55,36 @@ export const UI = {
   beadStep: 0.13, beadRadius: 0.055,
   neutral: '#c9c7bf',
   panelWidth: 1.15,        // metres
-  panelY: 2.32, panelZ: 2.25,   // panel floats above the monitored row, below the roof
+  panelY: 2.32, panelZ: 2.43,   // panel floats above the monitored row, below the roof (z set by applySite)
 };
+
+// Site layout (data/site_layout.json, pipeline/site_layout.py). Crop rows are numbered from 1; tunnel k
+// holds rows 3k-2..3k. Row A = crop row 48 (tunnel 16), Row B = crop row 24 (tunnel 8).
+export const SITE = { layout: null, pitch: 2.83, nTunnels: 25, rowsPerTunnel: 3 };
+
+export function applySite(layout) {
+  const p = layout.rowPitchM;
+  Object.assign(SITE, { layout, pitch: p, nTunnels: layout.site.nTunnels, rowsPerTunnel: layout.site.rowsPerTunnel });
+  GEOM.rowZ = [-p, 0, p];
+  GEOM.halfWidth = 1.5 * p - 0.125;
+  GEOM.trackZ = p + GEOM.trackOffset;
+  UI.panelZ = p - 0.4;
+}
+const lineX = (line, r) => line.x0 + line.slopeXPerRow * (r - line.refRow);
+export const rowZ = (r) => SITE.layout.monitored.A.northEnd.z + (r - SITE.layout.monitored.A.cropRow) * SITE.pitch;
+export const northX = (r) => lineX(SITE.layout.northEndLine, r);     // derived (interpolated/extrapolated)
+export const southX = (r) => lineX(SITE.layout.southEndLine, r);     // schematic (south end not documented)
+export const tunnelRows = (k) => [3 * k - 2, 3 * k - 1, 3 * k];
+export const tunnelOfRow = (r) => Math.ceil(r / 3);
+export function tunnelLabel(id) {                     // 'Tunnel 8 (B)'
+  return `Tunnel ${SITE.layout.monitored[id].tunnel} (${id})`;
+}
+// North in the site frame (x, z), from the README bearing of the rows (approximate; north arrow only).
+export function northVector() {
+  const b = (Math.PI / 180) * SITE.layout.orientation.alongBearingDeg;     // bearing of +x; +z is 90 degrees clockwise
+  return { x: Math.cos(b), z: Math.cos(b + Math.PI / 2) };
+}
+
 
 // Observation layers (one shown at a time). 'count' layers use one bead per unit at full scale;
 // 'shade' layers use one bead whose shade encodes the value. The map tiles use the shade ramp for all.

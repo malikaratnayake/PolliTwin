@@ -27,12 +27,14 @@ export function stationStates(index, travIdx) {
 }
 
 // State at an arbitrary reference time tRef within (or at the end of) the selected traversal; used
-// by the traversal replay, where stations become 'current' as the robot reaches them.
+// by the traversal replay, where stations become 'current' as the robot reaches them, and by the
+// shared clock, where a second tunnel is shown at the time selected in the first.
+// travIdx = -1 means no selectable traversal has started yet: nothing is 'current'.
 export function stationStatesAt(index, travIdx, tRef) {
-  const trav = index.traversals[travIdx];
+  const trav = travIdx >= 0 ? index.traversals[travIdx] : null;
   const out = new Map();
   for (const [station, list] of index.byStation) {
-    const inTrav = list.filter((o) => o.trav === trav.id && o._t <= tRef);
+    const inTrav = trav ? list.filter((o) => o.trav === trav.id && o._t <= tRef) : [];
     if (inTrav.length) {
       const o = inTrav[inTrav.length - 1];
       out.set(station, { state: 'current', obs: o, ageMin: (tRef - o._t) / 60000 });
@@ -47,17 +49,42 @@ export function stationStatesAt(index, travIdx, tRef) {
   return out;
 }
 
-// Physical-frame distances for a station (x = m from the 0 m end station of the row).
-//  - nearest tunnel end: approximate; the unrecorded margin beyond the end stations is split equally
-//    between the two ends (meta.endOffsetM).
+// Shared clock (both tunnels in one scene): the traversal a tunnel is in at time t, i.e. the last
+// selectable traversal that started at or before t (-1 if none has started yet). It is 'in progress'
+// if t is before its end.
+export function traversalAt(index, t) {
+  let k = -1;
+  index.traversals.forEach((tr, i) => { if (tr._start <= t) k = i; });
+  return k;
+}
+
+// Traversal stepping on the shared clock: from the current reference time, 'next' goes to the end of
+// the traversal in progress (or of the following one), 'prev' to the end of the previous one. Wraps.
+export function stepTraversal(index, travIdx, tRef, dir) {
+  const n = index.traversals.length;
+  let k;
+  if (dir > 0) k = travIdx >= 0 && tRef < index.traversals[travIdx]._end ? travIdx : travIdx + 1;
+  else k = travIdx - 1;
+  return ((k % n) + n) % n;
+}
+
+// Physical-frame distances for a station (x = m from the northernmost station of the row).
+//  - north end: published (surveyed north-end marker; the dataset gives each station's distance from
+//    it, so fromNorthM = x + the northernmost station's distance from the north end);
+//  - south end: NOT documented; ends.southM is the schematic south end of the drawn tunnel, so a
+//    distance to it is approximate;
 //  - hives: the published distance from this row to the nearest managed hives (meta.hive.rowDistanceM;
 //    AGRICAM manuscript: 55 m for Row A, 120 m for Row B). One value per row, shown as context only.
-export function stationDistances(station, meta, xMin, xMax) {
-  const toStart = station.x - xMin + meta.endOffsetM;
-  const toEnd = xMax - station.x + meta.endOffsetM;
+// ends = { northM, southM }: metres from the northernmost station to the north end (published) and
+// from the north end to the drawn south end (schematic).
+export function stationDistances(station, meta, ends) {
+  const fromNorthM = station.x + ends.northM;
+  const toSouthM = ends.southM - fromNorthM;
   return {
-    nearestEndM: Math.min(toStart, toEnd),
-    nearestEnd: toStart <= toEnd ? 'start' : 'end',     // 'start' = the 0 m end
+    fromNorthM,
+    toSouthM,
+    nearestEndM: Math.min(fromNorthM, toSouthM),
+    nearestEnd: fromNorthM <= toSouthM ? 'north' : 'south',
     rowHiveM: (meta.hive && meta.hive.rowDistanceM) ?? null,
   };
 }

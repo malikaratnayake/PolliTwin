@@ -120,3 +120,41 @@ def test_relative_coordinates_reproducible(tmp_path, monkeypatch):
     monkeypatch.setattr(erc, "OUT", tmp_path / "out.csv")
     erc.main()
     assert (tmp_path / "out.csv").read_bytes() == (DATA / "station_coordinates_relative.csv").read_bytes()
+
+
+# ---------------------------------------------------------------- site layout (both tunnels in one scene)
+SITE_LAYOUT = APP_DATA / "site_layout.json"
+
+
+def test_site_layout_has_no_geographic_fields():
+    layout = json.loads(SITE_LAYOUT.read_text())
+    bad = {k for k in all_keys(layout) if tokens(k) & GEO_TOKENS}
+    assert not bad, f"geographic field names in site_layout.json: {bad}"
+    assert not any("station" in k.lower() and "hive" in k.lower() for k in all_keys(layout)), "no per-station hive data"
+
+
+def test_site_layout_monitored_rows():
+    layout = json.loads(SITE_LAYOUT.read_text())
+    a, b = layout["monitored"]["A"], layout["monitored"]["B"]
+    assert (layout["site"]["nTunnels"], layout["site"]["rowsPerTunnel"]) == (25, 3)
+    assert (a["cropRow"], a["tunnel"], b["cropRow"], b["tunnel"]) == (48, 16, 24, 8)
+    assert a["northEnd"] == {"x": 0.0, "z": 0.0}, "Row A's north-end marker is the origin"
+    # 24 crop rows apart; the north-end line runs through both north-end markers
+    assert abs((a["northEnd"]["z"] - b["northEnd"]["z"]) / 24 - layout["rowPitchM"]) < 1e-3
+    line = layout["northEndLine"]
+    assert abs(line["x0"] + line["slopeXPerRow"] * (b["cropRow"] - line["refRow"]) - b["northEnd"]["x"]) < 1e-3
+    # published north-end distances of the northernmost and southernmost stations (dataset README)
+    assert (a["northEndToNorthmostStationM"], a["northEndToSouthmostStationM"]) == (8.1, 93.5)
+    assert (b["northEndToNorthmostStationM"], b["northEndToSouthmostStationM"]) == (10.6, 85.6)
+    # derived hive point: west of both rows (+z side) and near the north ends
+    assert layout["hive"]["z"] > 0 and layout["hive"]["x"] < 0
+    assert all(f["rmseM"] < 0.5 for f in layout["hive"]["fit"].values())
+
+
+def test_relative_coordinates_match_site_layout():
+    layout = json.loads(SITE_LAYOUT.read_text())
+    for r in csv.DictReader((DATA / "station_coordinates_relative.csv").open()):
+        mon = layout["monitored"][r["tunnel"]]
+        assert (int(r["tunnel_number"]), int(r["crop_row"])) == (mon["tunnel"], mon["cropRow"])
+        assert abs(float(r["dist_from_north_end_m"]) - float(r["along_row_m"]) - mon["northEndToNorthmostStationM"]) < 0.051
+        assert mon["northEndToNorthmostStationM"] - 0.05 <= float(r["dist_from_north_end_m"]) <= mon["northEndToSouthmostStationM"] + 0.05

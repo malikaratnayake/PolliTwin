@@ -31,12 +31,23 @@ WINDOW = ("09:00:00", "17:00:00")  # monitoring window used by the dataset (incl
 TUNNEL_LENGTH_M = {"A": 90.0, "B": 81.0}   # manuscript Sec. 2.2: monitored rows ~90 m and ~81 m
 
 
+# files of the published dataset (v1) that the pipeline reads
+REQUIRED_FILES = [
+    "tables/monitoring_points.csv", "tables/video_locations.csv", "tables/station_positions.csv",
+    "tables/station_timing.csv", "tables/insect_tracks.csv", "tables/flower_visits.csv",
+    "tables/flower_detections.csv", "tables/flower_coverage.csv",
+    "source/microclimate/Row_A_microclimate.csv", "source/microclimate/Row_B_microclimate.csv",
+]
+
+
 def require_dataset(dataset: Path) -> Path:
     """Fail early, with instructions, if the raw AGRICAM dataset is not where we were told."""
-    if not (Path(dataset) / "tables").is_dir():
+    missing = [f for f in REQUIRED_FILES if not (Path(dataset) / f).is_file()]
+    if missing:
         raise SystemExit(
-            f"AGRICAM dataset not found at {dataset} (expected a 'tables/' folder).\n"
-            "Download the published dataset and pass --dataset PATH or set AGRICAM_DATASET.\n"
+            f"AGRICAM dataset not found or incomplete at {dataset}; missing: {', '.join(missing)}.\n"
+            "Download the published dataset and unpack tables.zip and source.zip as described in\n"
+            "AGRICAM_Dataset/DOWNLOAD.md, or pass --dataset PATH or set AGRICAM_DATASET.\n"
             "It is only needed to rebuild data/ and app/data/; the app runs from the committed files.")
     return Path(dataset)
 
@@ -44,7 +55,13 @@ def require_dataset(dataset: Path) -> Path:
 def load_monitoring_points(dataset: Path) -> pd.DataFrame:
     mp = pd.read_csv(dataset / "tables" / "monitoring_points.csv", dtype={"time_str": str})
     mp["t_start"] = pd.to_datetime(mp["date"] + " " + mp["time_str"].str.zfill(6), format="%Y-%m-%d %H%M%S")
-    vl = pd.read_csv(dataset / "tables" / "video_locations.csv")[["video_id", "distance_from_end_m"]]
+    vl = pd.read_csv(dataset / "tables" / "video_locations.csv")
+    if "distance_from_north_end_m" in vl.columns:
+        # Published dataset (Figshare v1): metres from the north end of the polytunnel row. The twin
+        # measures positions from the northernmost station, so subtract that station's distance.
+        d = vl["distance_from_north_end_m"]
+        vl["distance_from_end_m"] = (d - d.groupby(vl["row"]).transform("min")).round(1)
+    vl = vl[["video_id", "distance_from_end_m"]]
     mp = mp.merge(vl, on="video_id", how="left", validate="one_to_one")
     return mp
 

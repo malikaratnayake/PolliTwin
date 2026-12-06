@@ -18,5 +18,14 @@ node_modules/
 # Local only (never published)
 # local working files
 archive/
-# raw dataset, downloaded separately (see README)
-AGRICAM_Dataset/
+# raw dataset, downloaded separately (see AGRICAM_Dataset/DOWNLOAD.md)
+AGRICAM_Dataset/*
+!AGRICAM_Dataset/DOWNLOAD.md
+# private source videos for local viewing only (never published)
+app/media/
+# paper and figure work, kept locally (not part of the published environment)
+figures/
+paper/
+scripts/
+data_provenance.md
+figure_captions.tex

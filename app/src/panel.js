@@ -44,6 +44,64 @@ function polylineUpTo(ctx, flat, frames, frame, s, ox, oy) {
   ctx.stroke();
 }
 
+// Where a track's bee is at a video frame: interpolated between its thinned points (every 2nd frame),
+// heading along its motion (looking back along the track if it is hovering). null outside the track.
+function beeAt(tr, frame) {
+  const f = tr.f, p = tr.p;
+  if (!f || !f.length || frame < f[0] || frame > f[f.length - 1]) return null;
+  let k = 0; while (k + 1 < f.length && f[k + 1] <= frame) k++;
+  const k1 = Math.min(k + 1, f.length - 1);
+  const t = k1 > k ? (frame - f[k]) / Math.max(f[k1] - f[k], 1) : 0;
+  const bx = p[2 * k] + (p[2 * k1] - p[2 * k]) * t, by = p[2 * k + 1] + (p[2 * k1 + 1] - p[2 * k + 1]) * t;
+  let heading = 0;
+  for (let j = k1, i = k1 - 1; i >= 0 && i >= k1 - 15; i--) {          // last clear movement (> 6 px)
+    const dx = p[2 * j] - p[2 * i], dy = p[2 * j + 1] - p[2 * i + 1];
+    if (dx * dx + dy * dy > 36) { heading = Math.atan2(dy, dx); break; }
+  }
+  return { x: bx, y: by, heading };
+}
+
+// A small honeybee silhouette (top view, head towards +x before rotation), wings beating with the frame.
+// Schematic marker of the tracked position; size is not to scale.
+function drawBee(ctx, cx, cy, heading, frame) {
+  const L = 21;                                       // half body length (px on the panel canvas)
+  const flap = 0.35 + 0.3 * Math.sin((frame || 0) * 2.2);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(heading);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(11,11,11,0.75)';
+  for (const side of [-1, 1]) {                       // wings: pale, behind the thorax, beating
+    ctx.save();
+    ctx.rotate(side * (Math.PI / 2 + flap));
+    ctx.beginPath();
+    ctx.ellipse(L * 0.75, 0, L * 0.8, L * 0.38, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.beginPath();                                    // abdomen (amber, with dark bands)
+  ctx.ellipse(-L * 0.45, 0, L * 0.7, L * 0.45, 0, 0, 2 * Math.PI);
+  ctx.fillStyle = COLORS.bee;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#1f1e1c';
+  for (const bx of [-0.2, -0.55, -0.9]) ctx.fillRect(bx * L - 2.5, -L, 5, 2 * L);
+  ctx.restore();
+  ctx.stroke();
+  ctx.fillStyle = '#1f1e1c';
+  ctx.beginPath(); ctx.ellipse(L * 0.3, 0, L * 0.35, L * 0.33, 0, 0, 2 * Math.PI); ctx.fill();   // thorax
+  ctx.beginPath(); ctx.arc(L * 0.78, 0, L * 0.24, 0, 2 * Math.PI); ctx.fill();                   // head
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = '#1f1e1c';
+  for (const side of [-1, 1]) {                       // antennae
+    ctx.beginPath(); ctx.moveTo(L * 0.95, side * L * 0.1); ctx.lineTo(L * 1.3, side * L * 0.38); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawCameraView(ctx, obs, x, y, w, frame = null) {
   const h = w * 1080 / 1920, s = w / 1920;
   ctx.save();
@@ -71,18 +129,14 @@ export function drawCameraView(ctx, obs, x, y, w, frame = null) {
   });
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+  const bees = [];
   for (const tr of obs.tracks) {
     ctx.strokeStyle = COLORS.bee;
     ctx.lineWidth = 3.2;
     polylineUpTo(ctx, tr.p, tr.f || [], frame, s, x, y);
-    if (frame !== null && tr.f && tr.f.length && tr.f[0] <= frame) {        // current bee position
-      let k = 0; while (k + 1 < tr.f.length && tr.f[k + 1] <= frame) k++;
-      if (frame <= tr.f[tr.f.length - 1]) {
-        ctx.beginPath();
-        ctx.arc(x + tr.p[2 * k] * s, y + tr.p[2 * k + 1] * s, 7, 0, 2 * Math.PI);
-        ctx.fillStyle = COLORS.bee;
-        ctx.fill();
-      }
+    if (frame !== null) {                                                  // bee position at this frame
+      const b = beeAt(tr, frame);
+      if (b) bees.push(b);
     }
     for (const v of tr.visits) {
       ctx.strokeStyle = COLORS.visit;
@@ -91,6 +145,8 @@ export function drawCameraView(ctx, obs, x, y, w, frame = null) {
       polylineUpTo(ctx, v.p, vf, frame, s, x, y);   // visit points are every 2nd frame from f0
     }
   }
+  // bee silhouettes on top of tracks and visits, at their (interpolated) position, facing their motion
+  for (const bee of bees) drawBee(ctx, x + bee.x * s, y + bee.y * s, bee.heading, frame);
   ctx.restore();
   ctx.strokeStyle = '#c3c2b7';
   ctx.lineWidth = 2;
@@ -127,8 +183,11 @@ function text(ctx, s, x, y, size, weight = 400, color = COLORS.ink, align = 'lef
 }
 
 // info = { state, obs, ageMin }; opts = { trav, tunnel, history, travIdx, refClock, dist }
-//   refClock: 'HH:MM' of the selected time (end of the traversal, or the replay time)
-//   dist: stationDistances(...) -> nearest tunnel end (approximate) and the row's published hive distance
+//   tunnel: label, e.g. 'Tunnel 8 (B) · row 24'
+//   trav: this tunnel's traversal at the selected time (null if none has started)
+//   refClock: 'HH:MM' of the selected time (shared by both tunnels; traversal end or replay time)
+//   dist: stationDistances(...) -> distance from the north end (published), to the south end
+//     (approximate, shown only when nearer) and the row's published hive distance
 export function drawObservationPanel(panel, station, info, opts) {
   const { trav, tunnel, history, travIdx, refClock, dist, frame = null, fps = 30 } = opts;
   const ctx = panel.canvas.getContext('2d');
@@ -142,8 +201,9 @@ export function drawObservationPanel(panel, station, info, opts) {
 
   // WHERE: station, and the physical frame a grower would use (approximate distances)
   const w = text(ctx, `Station ${station.station}`, 44, 88, 58, 700);
-  text(ctx, `Tunnel ${tunnel}`, 44 + w + 26, 88, 36, 400, COLORS.ink2);
-  text(ctx, `${station.x.toFixed(1)} m along the row · ≈${Math.round(dist.nearestEndM)} m to nearest tunnel end` +
+  text(ctx, tunnel, 44 + w + 26, 88, 36, 400, COLORS.ink2);
+  text(ctx, `${dist.fromNorthM.toFixed(1)} m from the north end` +
+    (dist.nearestEnd === 'south' ? ` · ≈${Math.round(dist.toSouthM)} m to the south end` : '') +
     (dist.rowHiveM != null ? ` · hives ${dist.rowHiveM} m from this row` : ''), 44, 140, 32, 400, COLORS.ink2);
 
   // WHEN (provenance)

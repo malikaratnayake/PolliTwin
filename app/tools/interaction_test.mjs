@@ -54,6 +54,13 @@ try {
   }
   check('page loaded, data rendered', (await evaluate("document.body.dataset.ready")) === '1',
     `${await evaluate('proto.data.observations.length')} observations, ${await evaluate('proto.index.traversals.length')} traversals`);
+  const tun = await evaluate('proto.tunnels()');
+  const siteInfo = await evaluate('proto.site()');
+  check('one scene: 25 tunnels; Tunnel 8 (B, row 24) and Tunnel 16 (A, row 48) both loaded, no tunnel menu',
+    siteInfo.nTunnels === 25 && tun.length === 2 && tun.some((t) => t.id === 'B' && t.tunnel === 8 && t.row === 24 && t.nStations === 35)
+      && tun.some((t) => t.id === 'A' && t.tunnel === 16 && t.row === 48 && t.nStations === 40)
+      && (await evaluate("!document.getElementById('dataset')")),
+    tun.map((t) => `${t.id}: tunnel ${t.tunnel}, row ${t.row}, origin z ${t.origin.z.toFixed(1)} m`).join('; '));
 
   // A. navigate: hold W for 0.6 s, drag to look
   const p0 = await evaluate('proto.pose()');
@@ -121,19 +128,21 @@ try {
   // distances (approximate) and the guide to the nearest tunnel end
   await evaluate('proto.selectStation(30)');
   const d30 = await evaluate('proto.distances(30)');
-  check('distances: station 30 (10.9 m) is nearest the 0 m end; published row hive distance 120 m',
-    d30.nearestEnd === 'start' && Math.abs(d30.nearestEndM - 13.9) < 0.2 && d30.rowHiveM === 120 && (await evaluate('proto.state')).guide,
+  check('distances: station 30 is 21.5 m from the north end (published 10.9 + 10.6 m) and nearest it; row hive distance 120 m',
+    d30.nearestEnd === 'north' && Math.abs(d30.fromNorthM - 21.5) < 0.05 && d30.rowHiveM === 120 && (await evaluate('proto.state')).guide,
     JSON.stringify(d30));
   const d5 = await evaluate('proto.distances(5)');
-  check('distances: station 5 is nearest the far end', d5.nearestEnd === 'end', JSON.stringify(d5));
+  check('distances: station 5 is nearest the (approximate) south end', d5.nearestEnd === 'south', JSON.stringify(d5));
 
   // replay: AGRICAM moves station by station, observations appear as it arrives, then the traversal is restored
   await evaluate('proto.setTraversal(5)');
   await evaluate('proto.startReplay()');
   await sleep(700);
   const r0 = await evaluate('proto.state');
-  await sleep(4000);
-  const r1 = await evaluate('proto.state');
+  // headless software rendering is slow and each frame's step is capped, so wait (up to 20 s) for the
+  // robot to leave its first stop (35 s hold in replay time)
+  let r1 = r0;
+  for (let i = 0; i < 40 && Math.abs(r1.robotX - r0.robotX) <= 0.5; i++) { await sleep(500); r1 = await evaluate('proto.state'); }
   const speedTxt = await evaluate("document.getElementById('tdetail').textContent");
   check('replay: running, robot moves along the row at the measured speed', r1.replaying && Math.abs(r1.robotX - r0.robotX) > 0.5 && /0\.1\d\d m\/s/.test(speedTxt),
     `robot ${r0.robotX.toFixed(1)} -> ${r1.robotX.toFixed(1)} m; "${speedTxt}"`);
@@ -164,9 +173,10 @@ try {
   await mouse('mousePressed', mx, my); await mouse('mouseReleased', mx, my);
   await sleep(200);
   const sm = await evaluate('proto.state');
-  const x12 = await evaluate('proto.data.stations.find((s) => s.station === 12).x');
-  check('map: visible on desktop; clicking a tile travels to and selects that station', mapOn && sm.selected === 12 && Math.abs(sm.rigX - x12) < 6,
-    `clicked (${mx.toFixed(0)}, ${my.toFixed(0)}); selected ${sm.selected}; viewer x ${sm.rigX.toFixed(1)} m, station at ${x12} m`);
+  const p12 = await evaluate('proto.stationSite(12)');
+  check('map: visible on desktop; clicking a tile travels to and selects that station', mapOn && sm.selected === 12 && Math.abs(sm.rigX - p12.x) < 6
+    && Math.abs(sm.rigZ - p12.z) < 6,
+    `clicked (${mx.toFixed(0)}, ${my.toFixed(0)}); selected ${sm.selected}; viewer (${sm.rigX.toFixed(1)}, ${sm.rigZ.toFixed(1)}) m, station at (${p12.x.toFixed(1)}, ${p12.z.toFixed(1)}) m`);
   const tSel = await evaluate('proto.wimTile(12)');
   check('map: unobserved stations have no tile (first, partial traversal)', await evaluate('(proto.setTraversal(0), !proto.wimTile(20).visible && proto.wimTile(2).visible)'),
     JSON.stringify(tSel));
@@ -184,12 +194,55 @@ try {
   await key('keyDown', 'KeyP', 'p'); await key('keyUp', 'KeyP', 'p');
   check('evidence: P stops playback (full clip shown again)', !(await evaluate('proto.state')).playing);
 
-  // tunnel/day switch: Tunnel A loads with its own geometry
+  // both tunnels in one scene: a Tunnel A map tile travels across the block; the time control follows
+  await evaluate('proto.selectStation(null); proto.setTraversal(5, "B"); proto.setView("overview", null)');
+  await sleep(300);
+  const clockB = (await evaluate('proto.state')).refClock;
+  const [ax, ay] = await evaluate('proto.wimScreenOf(12, "A")');
+  await mouse('mousePressed', ax, ay); await mouse('mouseReleased', ax, ay);
+  await sleep(200);
+  const sa = await evaluate('proto.state');
+  const pA12 = await evaluate('proto.stationSite(12, "A")');
+  const iA = await evaluate('proto.selectedInfo()');
+  check('both tunnels: clicking a Tunnel A tile travels to Tunnel A and selects its station; time control follows, clock unchanged',
+    sa.selected === 12 && sa.selectedTunnel === 'A' && sa.active === 'A' && sa.refClock === clockB && Math.abs(sa.rigZ - pA12.z) < 6
+      && iA.tunnel === 'A' && (!iA.obs || iA.obs.startsWith('Row_A_')),
+    `clock ${clockB} -> ${sa.refClock}; viewer z ${sa.rigZ.toFixed(1)} m, A station 12 at z ${pA12.z.toFixed(1)} m; ${JSON.stringify(iA)}`);
+  const beforeB = await evaluate('proto.tunnels().find((t) => t.id === "B").travIdx');
+  await key('keyDown', 'BracketRight', ']'); await key('keyUp', 'BracketRight', ']');
+  const sc = await evaluate('proto.state');
+  const tB = await evaluate('proto.tunnels().find((t) => t.id === "B").travIdx');
+  // B must be in the traversal that had started by the new time, and the next one must not have
+  const okB = await evaluate(`(() => { const ts = proto.tunnels(); const b = ts.find((t) => t.id === 'B');
+    proto.setActive('B'); const tr = proto.index.traversals; proto.setActive('A');
+    const ref = Date.parse(proto.data.meta.date + 'T' + proto.state.refClock + 'Z');
+    return tr[b.travIdx]._start <= ref && (b.travIdx + 1 === tr.length || tr[b.travIdx + 1]._start > ref); })()`);
+  check('shared clock: ] steps Tunnel A; Tunnel B follows to the traversal it was in at the new time',
+    sc.active === 'A' && sc.refClock !== clockB && okB && tB >= beforeB,
+    `A traversal ${sc.travIdx + 1}, clock ${clockB} -> ${sc.refClock}; B traversal ${beforeB + 1} -> ${tB + 1}`);
+  await evaluate('proto.selectStation(null)');
+  await evaluate("(() => { const s = document.getElementById('goto'); s.value = 'B'; s.dispatchEvent(new Event('change')); })()");
+  const sg = await evaluate('proto.state');
+  const zB = (await evaluate('proto.tunnels()')).find((t) => t.id === 'B').origin.z;
+  check('Go to menu: Tunnel 8 (B) entrance puts the viewer at that tunnel and the time control on it',
+    sg.active === 'B' && Math.abs(sg.rigZ - zB) < 3, `viewer z ${sg.rigZ.toFixed(1)}, tunnel centre z ${zB.toFixed(1)}`);
+
+  // older single-tunnel URL (data=<file>) still works: starts on Tunnel A, both tunnels loaded
   const aUrl = URL.replace('index.html?', 'index.html?data=data/observations_A_2025-07-30.json&').replace('B_20250730_T05', 'A_20250730_T06');
   await send('Page.navigate', { url: aUrl });
   for (let i = 0; i < 100; i++) { await sleep(200); if ((await evaluate("document.body.dataset.ready || ''").catch(() => '')) === '1') break; }
-  const aMeta = await evaluate('JSON.stringify({t: proto.data.meta.tunnel, n: proto.data.stations.length, hive: proto.data.meta.hive.rowDistanceM, perStation: proto.data.stations.some((s) => "hiveM" in s)})');
-  check('Tunnel A loads (40 stations; published hive distance 55 m; no per-station hive data)', aMeta === '{"t":"A","n":40,"hive":55,"perStation":false}', aMeta);
+  const aMeta = await evaluate('JSON.stringify({t: proto.data.meta.tunnel, n: proto.data.stations.length, hive: proto.data.meta.hive.rowDistanceM, perStation: proto.data.stations.some((s) => "hiveM" in s), loaded: proto.tunnels().length})');
+  check('data=<file> URL starts on Tunnel A (40 stations; published hive distance 55 m; no per-station hive data); both tunnels loaded',
+    aMeta === '{"t":"A","n":40,"hive":55,"perStation":false,"loaded":2}', aMeta);
+
+  // day selector: 29 July loads both tunnels for that day
+  await send('Page.navigate', { url: 'http://127.0.0.1:8765/index.html?day=2025-07-29' });
+  for (let i = 0; i < 100; i++) { await sleep(200); if ((await evaluate("document.body.dataset.ready || ''").catch(() => '')) === '1') break; }
+  const d29 = await evaluate('JSON.stringify({day: proto.site().day, dates: proto.tunnels().map((t) => t.id), a: proto.data.meta.date, sel: document.getElementById("day").value})');
+  check('day=2025-07-29 loads both tunnels for 29 July', d29 === '{"day":"2025-07-29","dates":["B","A"],"a":"2025-07-29","sel":"2025-07-29"}', d29);
+  const start = await evaluate('(() => { const p = proto.pose(), h = proto.site().hive; return { eyeY: p.eyeY, toHivesM: Math.hypot(p.x - h.x, p.z - h.z), active: proto.state.active }; })()');
+  check('start view: observer on the ground at eye height beside the managed hives; time bar on the nearest tunnel (A)',
+    Math.abs(start.eyeY - 1.6) < 1e-6 && start.toHivesM < 10 && start.active === 'A', JSON.stringify(start));
 
   // WebXR availability in this browser (no headset attached)
   const xr = await evaluate("navigator.xr ? navigator.xr.isSessionSupported('immersive-vr').then(String) : Promise.resolve('navigator.xr undefined')");

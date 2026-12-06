@@ -1,0 +1,95 @@
+{
+ "version": 1,
+ "generatedBy": "pipeline/site_layout.py",
+ "inputs": {
+  "tables/station_positions.csv": "1e8b671a8da4b5169a3276602916c3c3f2a01ac9e50ad9fbcdafcb2afcd9887b"
+ },
+ "frame": "tunnel-aligned site metres: x along the rows from the north-end line (Row A north-end marker = 0) towards the south end; z across the rows, positive towards increasing crop-row numbers (the hive side); y up, flat ground (schematic)",
+ "site": {
+  "nTunnels": 25,
+  "rowsPerTunnel": 3,
+  "rowNumbering": "rows numbered from 1; tunnel k holds rows 3k-2, 3k-1, 3k; numbers increase along +z",
+  "source": "grower/authors via the user (2026-12-06); not part of the published dataset"
+ },
+ "rowPitchM": 2.8298,
+ "tunnelPitchM": 8.4895,
+ "northEndLine": {
+  "x0": 0.0,
+  "slopeXPerRow": 0.04699,
+  "refRow": 48,
+  "provenance": "derived",
+  "method": "straight line through the Row A and Row B north-end markers, interpolated/extrapolated by crop-row number"
+ },
+ "southEndLine": {
+  "x0": 95.5,
+  "slopeXPerRow": 0.37616,
+  "refRow": 48,
+  "provenance": "schematic",
+  "method": "south end not documented: 2 m past each monitored row's southernmost station, then the same straight-line interpolation/extrapolation",
+  "note": "the manuscript row lengths (~90 m A, ~81 m B) are shorter than the southernmost stations' published distances from the north end (93.5 m, 85.6 m)"
+ },
+ "monitored": {
+  "A": {
+   "cropRow": 48,
+   "tunnel": 16,
+   "positionInTunnel": 3,
+   "northEnd": {
+    "x": 0.0,
+    "z": 0.0
+   },
+   "northEndToNorthmostStationM": 8.1,
+   "northEndToSouthmostStationM": 93.5,
+   "southEndX": 95.5,
+   "documentedRowLengthM": 90.0
+  },
+  "B": {
+   "cropRow": 24,
+   "tunnel": 8,
+   "positionInTunnel": 3,
+   "northEnd": {
+    "x": -1.128,
+    "z": -67.916
+   },
+   "northEndToNorthmostStationM": 10.6,
+   "northEndToSouthmostStationM": 85.6,
+   "southEndX": 86.472,
+   "documentedRowLengthM": 81.0
+  }
+ },
+ "hive": {
+  "x": -9.83,
+  "z": 50.38,
+  "provenance": "derived",
+  "method": "least-squares trilateration of the published station-to-hive distances, per row; side from the dataset README (hives west of the rows)",
+  "fit": {
+   "A": {
+    "alongM": -9.833,
+    "acrossM": 50.379,
+    "rmseM": 0.127,
+    "maxAbsResidM": 0.267,
+    "n": 40
+   },
+   "B": {
+    "alongM": -8.705,
+    "acrossM": 118.295,
+    "rmseM": 0.072,
+    "maxAbsResidM": 0.141,
+    "n": 35
+   }
+  },
+  "note": "one point for the hive group; context only, not where observed bees came from"
+ },
+ "orientation": {
+  "rowBearingDeg": 322.0,
+  "alongBearingDeg": 142.0,
+  "status": "approximate (dataset README: 'about 322 degrees')",
+  "note": "used only for the north arrow; the layout does not depend on it"
+ },
+ "assumptions": [
+  "rows are straight and parallel",
+  "uniform row pitch across all 25 tunnels",
+  "north ends of all tunnels on one straight line (site fact)",
+  "the hive group is one point",
+  "flat ground"
+ ]
+}

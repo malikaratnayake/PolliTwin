@@ -1,32 +1,38 @@
-Interaction test, 2026-11-30T12:39:30.574Z
+Interaction test, 2026-12-06T03:21:21.824Z
 Browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
 URL: http://127.0.0.1:8765/index.html?view=station&at=30&trav=B_20250730_T05
 
 PASS  page loaded, data rendered  -- 341 observations, 11 traversals
-PASS  A navigate: W key walks forward  -- moved 1.55 m in 1.2 s (headless, low frame rate)
+PASS  one scene: 25 tunnels; Tunnel 8 (B, row 24) and Tunnel 16 (A, row 48) both loaded, no tunnel menu  -- B: tunnel 8, row 24, origin z -70.7 m; A: tunnel 16, row 48, origin z -2.8 m
+PASS  A navigate: W key walks forward  -- moved 0.50 m in 1.2 s (headless, low frame rate)
 PASS  A navigate: drag rotates the view  -- yaw -1.86 -> -2.26 rad
 PASS  overview: station 30 shows one bead per observed visit  -- {"state":"current","layer":"visits","value":3,"beads":3,"neutral":false,"visits":3}
 PASS  overview: observed station with no visit shows one neutral bead  -- station 3: {"state":"current","layer":"visits","value":0,"beads":1,"neutral":true,"visits":0}
 INFO  traversal 12:44-13:15: 17 of 35 stations show observed visits in the overview
 PASS  B no station selected before click
-PASS  B click selects station 30  -- clicked at (912, 421)
-PASS  C panel shows the validated observation  -- {"state":"current","obs":"Row_B_20250730_S_30_C0_131048","nVisits":3,"ageMin":4.433333333333334}
-PASS  D next button changes traversal, same station keeps selection  -- 13:16–13:45: {"state":"current","obs":"Row_B_20250730_S_30_C0_131953","nVisits":2,"ageMin":26.016666666666666}
-PASS  D ] key advances traversal  -- 13:59–14:30: {"state":"current","obs":"Row_B_20250730_S_30_C0_142543","nVisits":0,"ageMin":4.433333333333334}
-PASS  coverage: station skipped by the return pass shows an older observation  -- {"state":"older","obs":"Row_B_20250730_S_35_C0_131514","nVisits":5,"ageMin":30.666666666666668}
-PASS  coverage: station not yet observed that day shows no observation and no bead  -- {"state":"none","obs":null,"nVisits":null,"ageMin":null}
+PASS  B click selects station 30  -- clicked at (1157, 482)
+PASS  C panel shows the validated observation  -- {"tunnel":"B","state":"current","obs":"Row_B_20250730_S_30_C0_131048","nVisits":3,"ageMin":4.433333333333334}
+PASS  D next button changes traversal, same station keeps selection  -- 13:16–13:45: {"tunnel":"B","state":"current","obs":"Row_B_20250730_S_30_C0_131953","nVisits":2,"ageMin":26.016666666666666}
+PASS  D ] key advances traversal  -- 13:59–14:30: {"tunnel":"B","state":"current","obs":"Row_B_20250730_S_30_C0_142543","nVisits":0,"ageMin":4.433333333333334}
+PASS  coverage: station skipped by the return pass shows an older observation  -- {"tunnel":"B","state":"older","obs":"Row_B_20250730_S_35_C0_131514","nVisits":5,"ageMin":30.666666666666668}
+PASS  coverage: station not yet observed that day shows no observation and no bead  -- {"tunnel":"B","state":"none","obs":null,"nVisits":null,"ageMin":null}
 PASS  Escape clears the selection
-PASS  distances: station 30 (10.9 m) is nearest the 0 m end; published row hive distance 120 m  -- {"nearestEndM":13.9,"nearestEnd":"start","rowHiveM":120}
-PASS  distances: station 5 is nearest the far end  -- {"nearestEndM":12.200000000000003,"nearestEnd":"end","rowHiveM":120}
-PASS  replay: running, robot moves along the row at the measured speed  -- robot 75.0 -> 72.3 m; "replay 12:46:33 · robot 0.117 m/s between stops"
+PASS  distances: station 30 is 21.5 m from the north end (published 10.9 + 10.6 m) and nearest it; row hive distance 120 m  -- {"fromNorthM":21.5,"toSouthM":66.1,"nearestEndM":21.5,"nearestEnd":"north","rowHiveM":120}
+PASS  distances: station 5 is nearest the (approximate) south end  -- {"fromNorthM":76.39999999999999,"toSouthM":11.200000000000003,"nearestEndM":11.200000000000003,"nearestEnd":"south","rowHiveM":120}
+PASS  replay: running, robot moves along the row at the measured speed  -- robot 75.0 -> 74.5 m; "Tunnel 8 (B) · replay 12:45:36 · robot 0.117 m/s between stops"
 PASS  replay: station not yet reached shows its earlier (faded) observation, not the current one  -- {"state":"older","layer":"visits","value":1,"beads":1,"neutral":false,"visits":1}
 PASS  replay: stopping restores the full traversal
 PASS  layers: bee-track layer shows one bead per track and recolours the map  -- {"state":"current","layer":"bees","value":1,"beads":1,"neutral":false,"visits":3}; tile #79a1d3 -> #f3cdbd
 PASS  layers: L key cycles to flowers detected (one shaded bead)  -- {"state":"current","layer":"flowers","value":44,"beads":1,"neutral":false,"visits":3}
-PASS  map: visible on desktop; clicking a tile travels to and selects that station  -- clicked (875, 684); selected 12; viewer x 47.3 m, station at 50.5 m
+PASS  map: visible on desktop; clicking a tile travels to and selects that station  -- clicked (892, 672); selected 12; viewer (56.8, -69.9) m, station at (60.0, -67.1) m
 PASS  map: unobserved stations have no tile (first, partial traversal)  -- {"visible":true,"color":"#eeede8","opacity":1}
-PASS  evidence: clicking the camera view plays the clip (frame advancing)  -- clicked (718, 467); frame 61
+PASS  evidence: clicking the camera view plays the clip (frame advancing)  -- clicked (722, 466); frame 18
 PASS  evidence: P stops playback (full clip shown again)
-PASS  Tunnel A loads (40 stations; published hive distance 55 m; no per-station hive data)  -- {"t":"A","n":40,"hive":55,"perStation":false}
+PASS  both tunnels: clicking a Tunnel A tile travels to Tunnel A and selects its station; time control follows, clock unchanged  -- clock 13:15:14 -> 13:15:14; viewer z -2.0 m, A station 12 at z 0.9 m; {"tunnel":"A","state":"current","obs":"Row_A_20250730_S_12_C0_131444","nVisits":0,"ageMin":0.5}
+PASS  shared clock: ] steps Tunnel A; Tunnel B follows to the traversal it was in at the new time  -- A traversal 6, clock 13:15:14 -> 13:39:21; B traversal 6 -> 7
+PASS  Go to menu: Tunnel 8 (B) entrance puts the viewer at that tunnel and the time control on it  -- viewer z -69.8, tunnel centre z -70.7
+PASS  data=<file> URL starts on Tunnel A (40 stations; published hive distance 55 m; no per-station hive data); both tunnels loaded  -- {"t":"A","n":40,"hive":55,"perStation":false,"loaded":2}
+PASS  day=2025-07-29 loads both tunnels for 29 July  -- {"day":"2025-07-29","dates":["B","A"],"a":"2025-07-29","sel":"2025-07-29"}
+PASS  start view: observer on the ground at eye height beside the managed hives; time bar on the nearest tunnel (A)  -- {"eyeY":1.6,"toHivesM":7.6157731058639095,"active":"A"}
 INFO  WebXR immersive-vr supported here: false; VR button reads "VR NOT SUPPORTED"
 PASS  no page errors or console errors

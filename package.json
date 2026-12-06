@@ -6,6 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "serve": "python3 -m http.server 8765 --directory app --bind 127.0.0.1",
+    "data": "cd pipeline && python3 build_observations.py && python3 observation_age.py && python3 export_prototype_data.py && python3 site_layout.py && python3 export_relative_coordinates.py",
     "test": "node app/tests/state.test.mjs",
     "test:py": "python3 -m pytest -q",
     "test:interaction": "node --experimental-websocket app/tools/interaction_test.mjs app/tools/interaction_test_report.txt"

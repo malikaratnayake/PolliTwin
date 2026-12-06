@@ -83,3 +83,16 @@ def test_thinning_keeps_every_second_point_and_the_last():
     assert thin_idx(6) == [0, 2, 4, 5]
     assert thin_frames([10, 11, 12, 13]) == [10, 12, 13]
     assert thin([[0.4, 1.6], [2, 3], [4.5, 5.5]]) == [0, 2, 4, 6]
+
+
+# ---------------------------------------------------------------- site layout (hive trilateration)
+def test_fit_hive_recovers_a_synthetic_hive():
+    import numpy as np
+    from site_layout import fit_hive
+    s = np.linspace(8.0, 90.0, 40)                     # along-row distances from the north end
+    a, p = -9.8, 50.4                                  # hive: 9.8 m beyond the north end, 50.4 m to the side
+    d = np.sqrt((s - a) ** 2 + p ** 2)
+    f = fit_hive(s, d)
+    assert abs(f["alongM"] - a) < 1e-6 and abs(f["acrossM"] - p) < 1e-6 and f["rmseM"] < 1e-6
+    f = fit_hive(s, np.round(d, 1))                    # published distances are rounded to 0.1 m
+    assert abs(f["alongM"] - a) < 0.5 and abs(f["acrossM"] - p) < 0.5 and f["rmseM"] < 0.05

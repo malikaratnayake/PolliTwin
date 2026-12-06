@@ -1,9 +1,12 @@
 // node app/tests/state.test.mjs   (or: npm test)
 // Data-logic checks for src/state.js on every tunnel-day listed in data/datasets.json, spot checks
-// against known observations (Tunnel B, 30 July), and the traversal-replay motion model.
+// against known observations (Tunnel B, 30 July), the traversal-replay motion model, the shared clock
+// that shows both tunnels at one time, and the site layout (data/site_layout.json) that places them.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { indexData, stationStates, stationHistory, robotXAt } from '../src/state.js';
+import { indexData, stationStates, stationStatesAt, stationHistory, robotXAt, traversalAt, stepTraversal,
+  stationDistances } from '../src/state.js';
+import { applySite, SITE, GEOM, rowZ, northX, southX, tunnelOfRow, tunnelRows } from '../src/config.js';
 
 const load = (file) => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url)));
 const datasets = load('data/datasets.json');
@@ -98,6 +101,81 @@ for (const { file, label } of datasets) {
   // return direction
   const back = [{ x: 10, _t: 0 }, { x: 0, _t: 200_000 }];
   assert.equal(robotXAt(back, 150_000, 0.1, 35), 5);
+}
+
+// ---------------------------------------------------------------- shared clock (both tunnels, one time)
+{
+  let n = 0;
+  for (const day of ['2025-07-29', '2025-07-30']) {
+    const idx = Object.fromEntries(['A', 'B'].map((t) => [t, indexData(load(`data/observations_${t}_${day}.json`))]));
+    for (const [id, index] of Object.entries(idx)) {
+      const other = idx[id === 'A' ? 'B' : 'A'];
+      index.traversals.forEach((trav, i) => {
+        // stepping a tunnel to the end of traversal i: the other tunnel is in the traversal it was in then
+        const k = traversalAt(other, trav._end);
+        if (k >= 0) assert.ok(other.traversals[k]._start <= trav._end && (k + 1 === other.traversals.length || other.traversals[k + 1]._start > trav._end));
+        else assert.ok(other.traversals[0]._start > trav._end);
+        const st = stationStatesAt(other, k, trav._end);
+        for (const s of st.values()) {
+          if (s.obs) assert.ok(s.obs._t <= trav._end, 'the other tunnel never shows an observation from after the shared time');
+          if (s.state === 'current') assert.equal(s.obs.trav, other.traversals[k].id);
+          n++;
+        }
+        // the stepped tunnel itself, at its own traversal end, is unchanged from the single-tunnel logic
+        assert.deepEqual([...stationStatesAt(index, i, trav._end)].map(([k2, v]) => [k2, v.state, v.obs && v.obs.id]),
+          [...stationStates(index, i)].map(([k2, v]) => [k2, v.state, v.obs && v.obs.id]));
+        // stepping: next from a traversal end goes to the following one; prev to the previous one (wrapping)
+        const m = index.traversals.length;
+        assert.equal(stepTraversal(index, i, trav._end, 1), (i + 1) % m);
+        assert.equal(stepTraversal(index, i, trav._end, -1), (i - 1 + m) % m);
+        // from inside a traversal (shared time set by the other tunnel), next goes to its own end
+        assert.equal(stepTraversal(index, i, trav._start, 1), i);
+      });
+      const before = index.traversals[0]._start - 1;
+      assert.equal(traversalAt(index, before), -1);
+      for (const s of stationStatesAt(index, -1, before).values()) assert.notEqual(s.state, 'current');
+    }
+  }
+  console.log(`ok: shared clock: ${n} station states in the other tunnel, at every traversal end, on both days`);
+}
+
+// ---------------------------------------------------------------- site layout (data/site_layout.json)
+{
+  const layout = load('data/site_layout.json');
+  applySite(layout);
+  const { A, B } = layout.monitored;
+  assert.equal(SITE.nTunnels, 25);
+  assert.deepEqual([A.cropRow, A.tunnel, B.cropRow, B.tunnel], [48, 16, 24, 8]);
+  assert.equal(tunnelOfRow(24), 8); assert.equal(tunnelOfRow(48), 16);
+  assert.deepEqual(tunnelRows(8), [22, 23, 24]); assert.deepEqual(tunnelRows(16), [46, 47, 48]);
+  assert.deepEqual(tunnelRows(25), [73, 74, 75]);
+  // the north-end line passes through both monitored rows' north-end markers
+  for (const m of [A, B]) {
+    assert.ok(Math.abs(northX(m.cropRow) - m.northEnd.x) < 0.01, 'north end on the north-end line');
+    assert.ok(Math.abs(rowZ(m.cropRow) - m.northEnd.z) < 0.01, 'row on its derived across-row position');
+    assert.ok(Math.abs(southX(m.cropRow) - m.southEndX) < 0.01);
+    assert.ok(m.southEndX - m.northEnd.x > m.northEndToSouthmostStationM, 'all stations inside the drawn tunnel');
+  }
+  // 24 crop rows between B and A; tunnels do not overlap and the track fits inside the tunnel
+  assert.ok(Math.abs((rowZ(48) - rowZ(24)) / 24 - layout.rowPitchM) < 1e-9);
+  assert.ok(2 * GEOM.halfWidth < 3 * SITE.pitch && GEOM.trackZ < GEOM.halfWidth && GEOM.rowZ[2] < GEOM.trackZ);
+  // distances: the north-end distance is the published distance_from_north_end_m
+  for (const [id, m] of [['A', A], ['B', B]]) {
+    const data = load(`data/observations_${id}_2025-07-30.json`);
+    const ends = { northM: m.northEndToNorthmostStationM, southM: m.southEndX - m.northEnd.x };
+    const xs = data.stations.map((s) => s.x);
+    const far = data.stations.find((s) => s.x === Math.max(...xs));
+    assert.ok(Math.abs(stationDistances(far, data.meta, ends).fromNorthM - m.northEndToSouthmostStationM) < 0.051);
+    const near = data.stations.find((s) => s.x === 0);
+    const d = stationDistances(near, data.meta, ends);
+    assert.equal(d.nearestEnd, 'north');
+    assert.equal(d.fromNorthM, m.northEndToNorthmostStationM);
+    assert.equal(d.rowHiveM, { A: 55, B: 120 }[id]);
+  }
+  // hives: derived point west of both rows (the side of increasing crop-row numbers) and nearer the north ends
+  assert.ok(layout.hive.z > rowZ(48) && layout.hive.x < 20);
+  console.log(`ok: site layout: row pitch ${layout.rowPitchM} m, tunnel pitch ${layout.tunnelPitchM} m; Row B north end ` +
+    `${B.northEnd.x.toFixed(2)} m along, ${(-B.northEnd.z).toFixed(1)} m across from Row A's`);
 }
 
 console.log(`ok: ${total} station-state checks over ${datasets.length} tunnel-days; replay model checks pass`);

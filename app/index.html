@@ -18,9 +18,9 @@
     #timebar button:hover { background: rgba(11,11,11,0.06); }
     #timebar select { font: inherit; font-size: 13px; border: 1px solid #d6d4cc; border-radius: 8px; padding: 5px 6px;
                       background: #fff; color: #0b0b0b; }
-    #timebar #replay, #timebar #maptoggle { width: auto; font-size: 13px; padding: 0 10px; border: 1px solid #d6d4cc; }
+    #timebar #replay, #timebar #maptoggle { width: auto; white-space: nowrap; font-size: 13px; padding: 0 10px; border: 1px solid #d6d4cc; }
     #tlabel { font-weight: 600; font-size: 17px; text-align: center; }
-    #tdetail { font-size: 12px; color: #52514e; text-align: center; }
+    #tdetail { font-size: 12px; color: #52514e; text-align: center; white-space: nowrap; }
     #vrbutton { left: auto !important; right: 18px; bottom: 18px !important; width: 120px !important; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
     body.noui #hint { display: none; }
@@ -30,10 +30,11 @@
   </script>
 </head>
 <body>
-  <div id="hint">Drag to look · W A S D to move · click a station or a map tile · click the camera view to play
-    the clip · [ ] traversal · L layer · M map<br><span id="legend"></span></div>
+  <div id="hint">Both monitored tunnels share one clock · drag to look · W A S D to move (Shift = faster) · click a
+    station or a map tile · click the camera view to play the clip · [ ] traversal · L layer · M map<br><span id="legend"></span></div>
   <div id="timebar">
-    <select id="dataset" aria-label="tunnel and day"></select>
+    <select id="day" aria-label="day"></select>
+    <select id="goto" aria-label="go to"></select>
     <button id="prev" aria-label="previous traversal">‹</button>
     <div><div id="tlabel"></div><div id="tdetail"></div></div>
     <button id="next" aria-label="next traversal">›</button>
