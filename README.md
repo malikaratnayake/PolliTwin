@@ -97,25 +97,22 @@ tests/            Python tests
 
 ## How to cite
 
-If you use PolliTwin, please cite the paper:
 
-> M. N. Ratnayake, M. A. K. Raiaan and A. Dorin. Immersive Digital Twins for Understanding Insect
-> Pollinator Behaviour. *WIDgiT 2027 workshop, IEEE Conference on Virtual Reality and 3D User Interfaces
-> (IEEE VR)*, 2027.
+If you use PolliTwin in your research, please cite this repository:
+
+> M. N. Ratnayake, M. A. K. Raiaan and A. Dorin. *PolliTwin: Immersive Digital Twins for Understanding Insect Pollinator Behaviour*. GitHub repository, 2026. https://github.com/malikaratnayake/PolliTwin
 
 ```bibtex
-@inproceedings{ratnayake2027immersive,
-  title     = {Immersive Digital Twins for Understanding Insect Pollinator Behaviour},
-  author    = {Ratnayake, Malika Nisal and Raiaan, Mohaimenul Azam Khan and Dorin, Alan},
-  booktitle = {2027 IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops (VRW)},
-  series    = {WIDgiT Workshop},
-  year      = {2027},
-  publisher = {IEEE},
-  note      = {Code and data: \url{https://github.com/malikaratnayake/PolliTwin}}
+@misc{ratnayake2026pollitwin,
+  title  = {PolliTwin: Immersive Digital Twins for Understanding Insect Pollinator Behaviour},
+  author = {Ratnayake, Malika Nisal and Raiaan, Mohaimenul Azam Khan and Dorin, Alan},
+  year   = {2026},
+  url    = {https://github.com/malikaratnayake/PolliTwin},
+  note   = {GitHub repository}
 }
 ```
 
-Page numbers and the DOI will be added when the proceedings are published.
+The accompanying research manuscript is currently unpublished. The formal paper citation will be made available here upon acceptance.
 
 and the dataset:
 
