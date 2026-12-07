@@ -1,4 +1,4 @@
-Interaction test, 2026-12-06T06:30:14.804Z
+Interaction test, 2026-12-07T20:54:56.575Z
 Browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
 URL: http://127.0.0.1:8765/index.html?view=station&at=30&trav=B_20250730_T05
 
@@ -19,7 +19,7 @@ PASS  coverage: station not yet observed that day shows no observation and no be
 PASS  Escape clears the selection
 PASS  distances: station 30 is 21.5 m from the north end (published 10.9 + 10.6 m) and nearest it; row hive distance 120 m  -- {"fromNorthM":21.5,"toSouthM":66.1,"nearestEndM":21.5,"nearestEnd":"north","rowHiveM":120}
 PASS  distances: station 5 is nearest the (approximate) south end  -- {"fromNorthM":76.39999999999999,"toSouthM":11.200000000000003,"nearestEndM":11.200000000000003,"nearestEnd":"south","rowHiveM":120}
-PASS  replay: running, robot moves along the row at the measured speed  -- robot 75.0 -> 74.2 m; "Tunnel 8 (B) · replay 12:45:39 · robot 0.117 m/s between stops"
+PASS  replay: running, robot moves along the row at the measured speed  -- robot 75.0 -> 74.2 m; "Tunnel 8 (B) · replay 12:45:38 · robot 0.117 m/s between stops"
 PASS  replay: station not yet reached shows its earlier (faded) observation, not the current one  -- {"state":"older","layer":"visits","value":1,"beads":1,"neutral":false,"visits":1}
 PASS  replay: stopping restores the full traversal
 PASS  layers: bee-track layer shows one bead per track and recolours the map  -- {"state":"current","layer":"bees","value":1,"beads":1,"neutral":false,"visits":3}; tile #79a1d3 -> #f3cdbd
@@ -34,5 +34,5 @@ PASS  Go to menu: Tunnel 8 (B) entrance puts the viewer at that tunnel and the t
 PASS  data=<file> URL starts on Tunnel A (40 stations; published hive distance 55 m; no per-station hive data); both tunnels loaded  -- {"t":"A","n":40,"hive":55,"perStation":false,"loaded":2}
 PASS  day=2025-07-29 loads both tunnels for 29 July  -- {"day":"2025-07-29","dates":["B","A"],"a":"2025-07-29","sel":"2025-07-29"}
 PASS  start view: observer on the ground at eye height beside the managed hives; time bar on the nearest tunnel (A)  -- {"eyeY":1.6,"toHivesM":7.6157731058639095,"active":"A"}
-INFO  WebXR immersive-vr supported here: false; VR button reads "VR NOT SUPPORTED"
+INFO  WebXR immersive-vr supported here: false; VR button reads "none"
 PASS  no page errors or console errors

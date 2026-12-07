@@ -467,10 +467,14 @@ addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------- WebXR interaction
-if (showUI) {
-  const b = VRButton.createButton(renderer);
-  b.id = 'vrbutton';
-  document.body.appendChild(b);
+// The Enter VR button is shown only where an immersive-vr session is available (no "not supported" tag on desktop).
+if (showUI && navigator.xr) {
+  navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+    if (!supported) return;
+    const b = VRButton.createButton(renderer);
+    b.id = 'vrbutton';
+    document.body.appendChild(b);
+  }).catch(() => {});
 }
 const controllers = [0, 1].map((i) => {
   const c = renderer.xr.getController(i);

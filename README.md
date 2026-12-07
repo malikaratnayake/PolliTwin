@@ -1,4 +1,4 @@
-# PolliTwin
+# PolliTwin: Immersive Digital Twins for Understanding Insect Pollinator Behaviour
 
 [![tests](https://github.com/malikaratnayake/PolliTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/malikaratnayake/PolliTwin/actions/workflows/ci.yml)
 [![Code: GPL-3.0](https://img.shields.io/badge/code-GPL--3.0-blue)](LICENSE)
