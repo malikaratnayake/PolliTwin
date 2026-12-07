@@ -1,7 +1,6 @@
 # PolliTwin
 
 [![tests](https://github.com/malikaratnayake/PolliTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/malikaratnayake/PolliTwin/actions/workflows/ci.yml)
-![Paper: WIDgiT 2027 @ IEEE VR](https://img.shields.io/badge/paper-WIDgiT%202027%20%40%20IEEE%20VR-blue)
 [![Code: GPL-3.0](https://img.shields.io/badge/code-GPL--3.0-blue)](LICENSE)
 [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey)](DATA_LICENSE.md)
 ![WebXR](https://img.shields.io/badge/WebXR-desktop%20tested-orange)
